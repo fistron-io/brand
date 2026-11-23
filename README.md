@@ -66,7 +66,7 @@ One shape is the brand: a rounded square, corner `radius-checkbox` (22.5% of the
 
 A crow in the "C" style: flat fills in two indigo shades (`crow-body`, `crow-wing`), beak `crow-beak`, a 3px `crow-outline` around every shape (light outline on dark pages, so no glow or rim effect is needed). He is built from eight parts (body, head, tuft, beak, eye with brow, wing, tail, legs) on one skeleton, so a new pose reuses them.
 
-Thirty-five poses. A pose moves as many parts as its story needs (he sips, the checkbox hops, he blinks; he paces on both legs and looks at his watch). `mascot/fistronek-<pose>.svg` are animated and follow the page theme through `--crow-outline`, `--crow-leg` and `--color-indigo` when inlined; `mascot/static/` holds still versions for light grounds and `-on-dark` versions for dark grounds:
+A pose moves as many parts as its story needs (he sips, the checkbox hops, he blinks; he paces on both legs and looks at his watch). `mascot/fistronek-<pose>.svg` are animated and follow the page theme through `--crow-outline`, `--crow-leg` and `--color-indigo` when inlined; `mascot/static/` holds still versions for light grounds and `-on-dark` versions for dark grounds:
 
 | Pose | Moves | Use |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ Thirty-five poses. A pose moves as many parts as its story needs (he sips, the c
 | grow | waters a plant with a checkbox for a flower; it grows | Expand and grow your business |
 | waiting | paces left and right on both legs, stops and looks at the watch on his wing | a feature's page while its work runs, beside the spinner, with the step and the expected end |
 
-Rules: a pose moves as many parts as its story needs (the rule "one part moves" is removed for every pose, 2026-11-18; the earlier poses stay as they are until one is redrawn); loops are calm (0.35-3.5 s) and nothing flashes; everything stops under `prefers-reduced-motion`, and the still pose reads on its own. He illustrates, he never replaces a status icon, and he never appears in a headline, in a table's row or beside a price; the green checkbox means only checked, passed, OK. On a pricing page he illustrates a section beside its heading, works (`working`) beside what is in development and has his coffee (`coffee`) beside what is available now; the status icon beside the label stays and does not move. `hourglass` illustrates a long wait, never instead of the `running` icon, which stays in rows and chips; `waiting` stands beside a feature page's spinner while its work runs, never instead of it, and gives way to the head (passed or frowning) when the work ends. The figures in his lines (40 MB, 02:00, "last March") are examples: a page gives the real value it knows, else leaves the figure out.
+Rules: a pose moves as many parts as its story needs (the earlier poses, drawn when one part moved, stay as they are until one is redrawn); loops are calm (0.35-3.5 s) and nothing flashes; everything stops under `prefers-reduced-motion`, and the still pose reads on its own. He illustrates, he never replaces a status icon, and he never appears in a headline, in a table's row or beside a price; the green checkbox means only checked, passed, OK. On a pricing page he illustrates a section beside its heading, works (`working`) beside what is in development and has his coffee (`coffee`) beside what is available now; the status icon beside the label stays and does not move. `hourglass` illustrates a long wait, never instead of the `running` icon, which stays in rows and chips; `waiting` stands beside a feature page's spinner while its work runs, never instead of it, and gives way to the head (passed or frowning) when the work ends. The figures in his lines (40 MB, 02:00, "last March") are examples: a page gives the real value it knows, else leaves the figure out.
 
 **Flaky** is the flaky-test gremlin: a round, spiky creature split down the middle, red (`status-failed`) left and leaf right. He appears only with the flaky state or in the mascot's scenes, never as a generic error.
 
@@ -148,8 +148,8 @@ The frowning head is a state, never the logo: the mark keeps its one face. The h
 | `tokens/tokens.json` | The tokens (source). Colours with light and dark values, type scale, spacing, radii. |
 | `tokens/tokens.css` | Generated CSS custom properties. Names follow the fistron.io stylesheet: colours get a `color-` prefix (`--color-indigo`), except `surface-*`, `btn-*`, `status-*` and `crow-*`. Dark values under `[data-theme="dark"]` and `prefers-color-scheme: dark`. |
 | `logo/` | Marks, wordmark, lockup, `favicon.svg` (follows the system theme), `favicon-32.png`, `app-icon.svg`, `apple-touch-icon.png`, `app-icon-512.png`. |
-| `mascot/` | Seventeen animated poses, `fistronek.css` (their animation), `static/` still versions. |
-| `status/` | Nine status icons and `status.css` (their animation) for inlining in the GUI; `status/animated/` the same icons with the animation inside the file, for `<img>` (website, docs, README). The four heads of a big state (`head-passed`, `head-failed`, `head-attention`, `head-unknown`) and their `-on-dark` versions. |
+| `mascot/` | The animated poses, `fistronek.css` (their animation), `static/` still versions. |
+| `status/` | The status icons and `status.css` (their animation) for inlining in the GUI; `status/animated/` the same icons with the animation inside the file, for `<img>` (website, docs, README). The four heads of a big state (`head-passed`, `head-failed`, `head-attention`, `head-unknown`) and their `-on-dark` versions. |
 | `scripts/` | The generators every file above comes from. |
 
 ## Using it
@@ -164,7 +164,7 @@ pip install -r scripts/requirements.txt
 python3 scripts/build.py
 ```
 
-Change the sources (`tokens/tokens.json`, `scripts/*.py`), never the generated files. The wordmark is outlined from IBM Plex Sans 500 (`@fontsource/ibm-plex-sans`); PNG icons need `rsvg-convert` (librsvg). A new pose reuses the skeleton in `scripts/skeleton.py` and goes into `scripts/poses.py` (one moving part, or a short story; calm and readable when still).
+Change the sources (`tokens/tokens.json`, `scripts/*.py`), never the generated files. `python3 scripts/check_readme.py` checks that this README names the poses, heads and files there are, and nothing that ages (a date, a count); the CI runs it on each pull request. The wordmark is outlined from IBM Plex Sans 500 (`@fontsource/ibm-plex-sans`); PNG icons need `rsvg-convert` (librsvg). A new pose reuses the skeleton in `scripts/skeleton.py` and goes into `scripts/poses.py` (as many moving parts as its story needs; calm and readable when still).
 
 ## Licence
 
