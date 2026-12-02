@@ -1,4 +1,4 @@
-"""The thirty-five Fištrónek poses in the brand style C. A pose moves as many
+"""The thirty-six Fištrónek poses in the brand style C. A pose moves as many
 parts as its story needs (since 2026-11-18; one part, or several one after
 another, before); the loop stays calm and the pose still reads when nothing
 moves."""
@@ -309,6 +309,28 @@ def N(name, dark=False):
             for side, hip, d in (("l", "86px 151px", "M86 151 L84 168 M76 168 H92"), ("r", "102px 151px", "M102 151 L104 168 M98 168 H112")))
         body = body.replace(gen.legs(s, V, dark), steps)
         return f'<g class="pace">{shadow(44, dark)}<g transform="translate(-6 0)">{body}</g></g>'
+    # ------------------------------------------------ 2026-12-02: enjoying the work
+    if name == "enjoy":
+        # headphones on, he smiles with his eyes shut and types on his laptop; its check pops,
+        # notes float and a heart pops over him: the work he does best, and enjoys
+        happy = (f'<g class="blink" style="transform-origin:126px 72px">'
+                 + line("M118 75 Q126 65 134 75", "#fff", 3.6) + '</g>')
+        cheek = '<ellipse cx="132" cy="86" rx="5" ry="3" fill="#ef7a93" opacity="0.6"/>'
+        phones = (line("M98 66 Q102 38 132 44", LEG if not dark else "#8a93b8", 4)
+                  + f'<rect x="90" y="63" width="12" height="20" rx="5" fill="{LEAF}"{ow(dark,2.2)}/>')
+        laptop = (f'<rect x="144" y="124" width="48" height="33" rx="4" fill="{INK}"{ow(dark,2)}/>'
+                  f'<rect x="148" y="128" width="40" height="25" rx="2" fill="#fff"/>' + cb(159, 132, 17, dark)
+                  + f'<path d="M136 159 H200 L195 168 H141 Z" fill="{LEG}"{ow(dark,2.2)}/>')
+        notes = (f'<g class="float"><g fill="{LEAF}"><circle cx="172" cy="56" r="5"/><rect x="176" y="32" width="2.6" height="25"/></g>'
+                 f'<path d="M178 32 Q188 36 186 46" stroke="{LEAF}" stroke-width="2.6" fill="none"/></g>'
+                 f'<g class="float late" fill="{IND if not dark else "#c9d0f2"}" opacity="0.7"><circle cx="190" cy="78" r="4.2"/><rect x="193.2" y="58" width="2.2" height="21"/></g>')
+        heart = (f'<g class="pop" style="transform-origin:146px 26px">'
+                 f'<path d="M146 36 C134 27 136 15 146 21 C156 15 158 27 146 36 Z" fill="#ef7a93"{ow(dark,2)}/></g>')
+        w = wingpath("M92 112 Q118 106 140 112 L141 122 Q118 122 98 128 Z", dark, "type", "100px 118px")
+        args = dict(px=0, py=0)
+        body = crow(V, dark, args, wing=w, item=phones + cheek)
+        body = body.replace(gen.eye(s, V, **args), happy)
+        return shadow(64, dark) + laptop + notes + heart + f'<g transform="translate(-14 0)">{body}</g>'
     raise KeyError(name)
 
 NEW_CSS = """
@@ -348,7 +370,7 @@ NEW_CSS = """
 .check{animation:check 3.5s ease-in-out infinite}
 @keyframes check{0%,56%{transform:rotate(34deg)}68%,92%{transform:rotate(0)}100%{transform:rotate(34deg)}}
 """
-NEW = ["coffee","redpen","teacher","empty","hourglass","lost","megaphone","juggle","memory","scales","remote","alarm","piggy","suitcase","plane","newspaper","grow","waiting"]
+NEW = ["coffee","redpen","teacher","empty","hourglass","lost","megaphone","juggle","memory","scales","remote","alarm","piggy","suitcase","plane","newspaper","grow","waiting","enjoy"]
 
 
 ALL=["main","investigating","skeptical","chase","telescope","broom","stamp","conductor","chef","desk","quarantine",
