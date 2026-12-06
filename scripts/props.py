@@ -3,9 +3,10 @@ chat (Fistron's finding 645), drawn apart from his poses so that a page moves th
 pose: the paper plane he sends to a repository, the binder he files a page into, the long
 log's scroll, the reviewer's glasses and the watch he looks at while the CI runs.
 
-The same style as his poses: flat fills, a 2.5px outline around every shape (``outline``:
-the page's ``--crow-outline`` when inlined, light on dark grounds), indigo and leaf, white
-paper. Each is still: the page that uses it moves it, and nothing moves under
+The same style as his poses, one for every prop: a 2.5px outline around every shape
+(``outline``: the page's ``--crow-outline`` when inlined, light on dark grounds) and filled
+details in his colours, indigo, a pale blue and leaf, with white paper; the glasses on a dark
+ground are their rims alone. The plane's green check is drawn only once it landed. Each is still: the page that uses it moves it, and nothing moves under
 ``prefers-reduced-motion``."""
 
 INDIGO = "#24305e"
@@ -24,10 +25,16 @@ def _o(outline, width=2.5):
 
 
 def plane(outline):
-    """The paper plane he sends to a repository: it lands, or comes back."""
+    """The paper plane he sends to a repository, in flight: it lands, or comes back."""
     return (
         f'<path d="M6 36 L58 10 L42 54 L31 40 Z" fill="{PAPER}" {_o(outline)}/>'
-        f'<path d="M58 10 L31 40 L28 52 L36 46" fill="none" {_o(outline)}/>'
+        f'<path d="M58 10 L31 40 L28 52 L36 46 Z" fill="{GLASS}" {_o(outline)}/>'
+    )
+
+
+def plane_landed(outline):
+    """The paper plane landed: the green check only when what it took arrived."""
+    return plane(outline) + (
         f'<rect x="12" y="40" width="10" height="10" rx="2.3" fill="{LEAF}" {_o(outline, 1.6)}/>'
         f'<path d="M14.4 45 L16.5 47.1 L20 43.2" stroke="{PAPER}" stroke-width="1.6" '
         'stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
@@ -35,14 +42,18 @@ def plane(outline):
 
 
 def binder(outline):
-    """The binder he files a page into: what he saved."""
+    """The binder he files a page into, what he saved: its spine with the label and the
+    ring, its board behind, the sheets showing above."""
     return (
-        f'<rect x="20" y="2" width="26" height="16" rx="1.5" fill="{PAPER}" {_o(outline)}/>'
-        f'<path d="M24 8 H40 M24 12 H36" stroke="{LINES}" stroke-width="2" stroke-linecap="round"/>'
-        f'<rect x="14" y="10" width="36" height="50" rx="3" fill="{INDIGO}" {_o(outline)}/>'
-        f'<rect x="21" y="17" width="22" height="20" rx="2" fill="{PAPER}" {_o(outline, 2)}/>'
-        f'<path d="M25 24 H39 M25 29 H35" stroke="{LINES}" stroke-width="2" stroke-linecap="round"/>'
-        f'<circle cx="32" cy="48" r="5" fill="{INDIGO_DARK}" {_o(outline, 2)}/>'
+        f'<path d="M28 8 L51 2 L51 12 L28 18 Z" fill="{PAPER}" {_o(outline)}/>'
+        f'<path d="M32 9.5 L47 5.5" stroke="{LINES}" stroke-width="2" stroke-linecap="round"/>'
+        f'<path d="M25 12 L54 7 L54 55 L25 60 Z" fill="{INDIGO_DARK}" {_o(outline)}/>'
+        f'<rect x="10" y="10" width="17" height="51" rx="2.5" fill="{INDIGO}" {_o(outline)}/>'
+        f'<rect x="13" y="15" width="11" height="18" rx="1.2" fill="{PAPER}" {_o(outline, 2)}/>'
+        f'<path d="M15.5 20 H21.5 M15.5 24 H21.5 M15.5 28 H19.5" stroke="{LINES}" '
+        'stroke-width="1.6" stroke-linecap="round"/>'
+        f'<circle cx="18.5" cy="48" r="4.5" fill="{GLASS}" {_o(outline, 2)}/>'
+        f'<circle cx="18.5" cy="48" r="1.8" fill="{INDIGO_DARK}"/>'
     )
 
 
@@ -52,22 +63,27 @@ def scroll(outline):
         f'<rect x="13" y="12" width="38" height="40" fill="{PAPER}" {_o(outline)}/>'
         f'<path d="M19 20 H45 M19 26 H41 M19 32 H45 M19 38 H37 M19 44 H43" stroke="{LINES}" '
         'stroke-width="2" stroke-linecap="round"/>'
-        f'<rect x="8" y="6" width="48" height="9" rx="4.5" fill="{PAPER}" {_o(outline)}/>'
-        f'<rect x="8" y="49" width="48" height="9" rx="4.5" fill="{PAPER}" {_o(outline)}/>'
+        f'<rect x="8" y="6" width="48" height="9" rx="4.5" fill="{GLASS}" {_o(outline)}/>'
+        f'<rect x="8" y="49" width="48" height="9" rx="4.5" fill="{GLASS}" {_o(outline)}/>'
         f'<circle cx="12.5" cy="10.5" r="2" fill="{INDIGO}"/>'
         f'<circle cx="12.5" cy="53.5" r="2" fill="{INDIGO}"/>'
     )
 
 
-def glasses(outline):
-    """The reviewer's glasses, with the red pen's pose."""
-    return (
-        f'<path d="M10 30 L3 24 M54 30 L61 24" fill="none" {_o(outline, 3)}/>'
-        f'<circle cx="20" cy="34" r="11" fill="{GLASS}" {_o(outline, 3)}/>'
-        f'<circle cx="44" cy="34" r="11" fill="{GLASS}" {_o(outline, 3)}/>'
-        f'<path d="M31 33 Q32 29 33 33" fill="none" {_o(outline, 3)}/>'
-        f'<path d="M14 29 L18 25 M38 29 L42 25" stroke="{PAPER}" stroke-width="2.4" '
+def glasses(outline, dark=False):
+    """The reviewer's glasses, with the red pen's pose; on a dark ground their rims alone."""
+    lens = "none" if dark else GLASS
+    shine = (
+        ""
+        if dark
+        else f'<path d="M14 29 L18 25 M38 29 L42 25" stroke="{PAPER}" stroke-width="2" '
         'stroke-linecap="round"/>'
+    )
+    return (
+        f'<path d="M10 30 L3 24 M54 30 L61 24" fill="none" {_o(outline)}/>'
+        f'<circle cx="20" cy="34" r="11" fill="{lens}" {_o(outline)}/>'
+        f'<circle cx="44" cy="34" r="11" fill="{lens}" {_o(outline)}/>'
+        f'<path d="M31 33 Q32 29 33 33" fill="none" {_o(outline)}/>' + shine
     )
 
 
@@ -75,7 +91,7 @@ def watch(outline):
     """The watch he looks at while the CI runs."""
     return (
         f'<rect x="24" y="3" width="16" height="58" rx="4" fill="{INDIGO}" {_o(outline)}/>'
-        f'<circle cx="32" cy="32" r="15" fill="{PAPER}" {_o(outline, 3)}/>'
+        f'<circle cx="32" cy="32" r="15" fill="{PAPER}" {_o(outline)}/>'
         f'<path d="M32 19.5 V22.5 M44.5 32 H41.5 M32 44.5 V41.5 M19.5 32 H22.5" '
         f'stroke="{LINES}" stroke-width="2" stroke-linecap="round"/>'
         f'<path d="M32 32 V24 M32 32 L38 35" fill="none" {_o(outline)}/>'
@@ -86,6 +102,7 @@ def watch(outline):
 # each prop, and the poses it goes with in the chat (the founder's answer of 2026-12-06)
 PROPS = {
     "plane": (plane, ("plane",)),
+    "plane-landed": (plane_landed, ("plane",)),
     "binder": (binder, ("desk", "clipboard")),
     "scroll": (scroll, ("investigating", "newspaper")),
     "glasses": (glasses, ("redpen",)),
@@ -95,7 +112,8 @@ PROPS = {
 
 def svg(name, dark=False):
     draw, _ = PROPS[name]
-    body = draw(DARK_OUTLINE if dark else LIGHT_OUTLINE)
+    outline = DARK_OUTLINE if dark else LIGHT_OUTLINE
+    body = draw(outline, dark=True) if dark and draw is glasses else draw(outline)
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">{body}</svg>'
 
 

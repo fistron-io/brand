@@ -111,11 +111,12 @@ Rules: a pose moves as many parts as its story needs (the earlier poses, drawn w
 
 ### His props
 
-Small still things he holds or uses beside a pose in the product chat's short animations: the page that uses one moves it, never longer than the step it shows, and nothing moves under `prefers-reduced-motion`. `mascot/props/<prop>.svg` follows the page's outline when inlined; `mascot/props/<prop>-on-dark.svg` is for dark grounds. `mascot/props/preview.html` shows each beside the poses it goes with.
+Small still things he holds or uses beside a pose in the product chat's short animations: the page that uses one moves it, never longer than the step it shows, and nothing moves under `prefers-reduced-motion`. `mascot/props/<prop>.svg` follows the page's outline when inlined; `mascot/props/<prop>-on-dark.svg` is for dark grounds. `mascot/props/preview.html` shows each beside the poses it goes with. One style for every prop, as his poses: an outline around every shape and filled details in his colours; on a dark ground the glasses are their rims alone.
 
 | Prop | Goes with | Use |
 | --- | --- | --- |
-| plane | plane | a step that sends: a fix, a test, a reply to its repository |
+| plane | plane | a step that sends: a fix, a test, a reply to its repository, in flight |
+| plane-landed | plane | what it took arrived: the green check only then; a step that went wrong shows him still, no plane |
 | binder | desk, clipboard | a step that saves or keeps: a result, a plan, a decision |
 | scroll | investigating, newspaper | a long log read |
 | glasses | redpen | a review |
