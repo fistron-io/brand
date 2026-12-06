@@ -1,2 +1,4 @@
 node_modules/
 __pycache__/
+# the ad rendered (ads/render.js): its videos go to the release, never to git
+ads/out/

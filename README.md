@@ -165,6 +165,7 @@ The frowning head is a state, never the logo: the mark keeps its one face. The h
 | `mascot/` | The animated poses, `fistronek.css` (their animation), `static/` still versions, `props/` his props and their preview. |
 | `status/` | The status icons and `status.css` (their animation) for inlining in the GUI; `status/animated/` the same icons with the animation inside the file, for `<img>` (website, docs, README). The four heads of a big state (`head-passed`, `head-failed`, `head-attention`, `head-unknown`) and their `-on-dark` versions. |
 | `scripts/` | The generators every file above comes from. |
+| `ads/` | The ad: its film drawn frame by frame, rendered with `npm run ad`, its story, its variants and how to add one in `ads/README.md`. The videos are attached to this repository's releases, not kept in git. |
 
 ## Using it
 

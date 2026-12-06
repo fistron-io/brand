@@ -1,8 +1,14 @@
 {
   "name": "fistron-brand",
   "private": true,
-  "description": "Fonts needed to build the Fistron wordmark outlines.",
+  "description": "Fonts needed to build the Fistron wordmark outlines, and to render the ad (ads/).",
+  "scripts": {
+    "ad": "node ads/render.js",
+    "ad:storyboard": "node ads/render.js --storyboard"
+  },
   "devDependencies": {
-    "@fontsource/ibm-plex-sans": "5.3.0"
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/ibm-plex-sans": "5.3.0",
+    "playwright": "1.63.0"
   }
 }

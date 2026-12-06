@@ -1,0 +1,95 @@
+# The ad
+
+A film of 21.8 seconds, 1920×1080 at 30 frames a second, without sound. Every frame is
+drawn as SVG by `film.js` and filmed in Chromium; one story, told in a variant for each
+solution it shows.
+
+## The videos
+
+They are not in git: they are attached to the release
+[`ads-2026-12-06`](https://github.com/fistron-io/brand/releases/tag/ads-2026-12-06) of this
+repository.
+
+| Variant | Video |
+| --- | --- |
+| `flaky` | [fistron-ad-B1-flaky-16x9.mp4](https://github.com/fistron-io/brand/releases/download/ads-2026-12-06/fistron-ad-B1-flaky-16x9.mp4) |
+| `cause` | [fistron-ad-B2-cause-16x9.mp4](https://github.com/fistron-io/brand/releases/download/ads-2026-12-06/fistron-ad-B2-cause-16x9.mp4) |
+| `aicode` | [fistron-ad-B3-ai-code-16x9.mp4](https://github.com/fistron-io/brand/releases/download/ads-2026-12-06/fistron-ad-B3-ai-code-16x9.mp4) |
+| `slowci` | [fistron-ad-B4-slow-ci-16x9.mp4](https://github.com/fistron-io/brand/releases/download/ads-2026-12-06/fistron-ad-B4-slow-ci-16x9.mp4) |
+
+`storyboard.png` is a still from each scene of `flaky`, with its time.
+
+## The story
+
+The same in every variant. A small logo (the on-dark lockup) stands in the top left corner of
+every scene but the end card; a bar across the top of a scene starts right of it.
+
+| Time | Scene |
+| --- | --- |
+| 0–1.8 s | A tired face, 03:07 on the clock. |
+| 1.8–4.2 s | Quick cuts to the screen that fails, and its error. |
+| 4.2–5.6 s | A worse face, 04:12. |
+| 5.6–6.7 s | Quick cuts again: another error, failed again. |
+| 6.7–9.7 s | A desperate face, 05:40: "You didn't become an engineer for this, did you?" |
+| 9.7–13.1 s | The room at night: the monitor shows the problem, Fištrónek flies in through the window: "Don't worry, Fištrónek will help you." |
+| 13.1–16.1 s | Fištrónek finds the problem and fixes it: what he found on a card, the bar at the top turns from the problem to the fix (in `cause` to the cause found). |
+| 16.1–18.6 s | A blissful face, 10:30, headphones on. |
+| 18.6–21.8 s | The end card: "Elevate engineering potential." becomes "Elevate your 🫵 potential.", then Start your pilot and fistron.io. |
+
+## The variants
+
+A variant changes three things and nothing else: the quick cuts (the screens at 1.8–4.2 s and
+5.6–6.7 s), the monitor in the room (9.7–13.1 s) and the scene of the fix (13.1–16.1 s).
+
+| Variant | The problem | The fix shown |
+| --- | --- | --- |
+| `flaky` | The build fails, again and again, on retries. | A flaky test found and quarantined; the build passes. |
+| `cause` | The same error, the third build in a row. | The commit that caused it found, and why. Its fix from CI is in development on fistron.io: a variant with the fix and its pull request comes when it is available and verified. |
+| `aicode` | A huge pull request written by AI, approved unread, with TLS verification turned off. | The review finds it by the team's rule, before the merge. |
+| `slowci` | A pipeline of 47 minutes that fails at its very last test. | Fast feedback: the fast tests first, the full suite later, proposed as a pull request. |
+
+### Adding one
+
+Each variant is one entry of `VARIANTS` in `film.js`, for one more solution of fistron.io:
+
+1. `file`: the video's name, `B5-<what>`, the next number.
+2. `cuts`: the quick cuts, each `[from, to, render, label]` at the skeleton's times (1.8,
+   2.6, 3.5, 5.6 and 6.2 s), drawn with the screens there are (`scrFail`, `scrErr`, `scrPR`,
+   `scrStamp`, `scrWait`) or a new one.
+3. `screen`: the monitor in the room, a function of the time drawing inside x 560–1360,
+   y 150–630.
+4. `fix`: the scene of the fix (`fixScene`): `pose1` who finds it and `pose2` who fixes it
+   (poses of `mascot/static/`, each also preloaded in `stage.html`), `bg` the screen behind,
+   `barFail` and `barPass` the bar at the top (`found` when it ends at the cause, never at a
+   pass), `card` the finding (heading, what, where), `cap` the two captions.
+
+Then add its name to `NAMES` in `render.js`, render it and its storyboard, look at every
+scene, and attach the video to a new release (`ads-<date>`) linked from this page.
+
+## What the ad may say
+
+- No made-up number of a result (faster, saved, fewer) and no customer. A number on a
+  screen belongs to the scene: a build's number, a log line, the minutes of a pipeline.
+- A variant shows only a solution that fistron.io lists as available, or says clearly that
+  it is an illustration.
+- Captions are short: two lines at most.
+
+## Rendering
+
+```sh
+npm install
+npx playwright install chromium
+npm run ad -- cause        # one variant: ads/out/fistron-ad-B2-cause-16x9.mp4
+npm run ad -- all          # every variant
+npm run ad:storyboard -- flaky   # ads/storyboard.png
+```
+
+It needs IBM Plex Sans and IBM Plex Mono from npm (`@fontsource/ibm-plex-sans`,
+`@fontsource/ibm-plex-mono`, latin and latin-ext for the š and the ó of Fištrónek),
+Playwright with its Chromium, Noto Color Emoji installed in the system for the 🫵
+(`fonts-noto-color-emoji` on Debian and Ubuntu; its npm build draws its glyphs as SVG, which
+Chromium does not draw) and ffmpeg with libx264.
+
+`stage.html` shows one frame, `frame(t)`, at a time. `render.js` films each scene frame by
+frame and pipes it to ffmpeg, a file a scene, then joins them into one video in `ads/out/`,
+which git ignores; `--out <dir>` writes elsewhere.

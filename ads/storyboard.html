@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Fistron ad: the storyboard</title>
+<!-- A still from the middle of each scene of the variant in the address (#flaky, #cause,
+     #aicode, #slowci), with its time and label; render.js saves it as storyboard.png. -->
+<style>
+@font-face{font-family:"IBM Plex Sans";font-weight:400;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212,U+2715}
+@font-face{font-family:"IBM Plex Sans";font-weight:400;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-ext-400-normal.woff2);unicode-range:U+0100-024F}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212,U+2715}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-ext-500-normal.woff2);unicode-range:U+0100-024F}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212,U+2715}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-ext-600-normal.woff2);unicode-range:U+0100-024F}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212,U+2715}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-400-normal.woff2);unicode-range:U+0100-024F}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212,U+2715}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-500-normal.woff2);unicode-range:U+0100-024F}
+body{margin:0;background:#070b1e;font-family:"IBM Plex Sans";color:#d7dceb;padding:28px;width:1864px}
+h1{font-size:30px;margin:0 0 20px;font-weight:600}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.c svg{display:block;border-radius:8px;border:1px solid #323c66}
+.c p{margin:8px 2px 0;font-size:19px;color:#a9b1cc}.c b{color:#fff}
+</style>
+<h1 id="h"></h1><div class="g" id="g"></div>
+<script src="film.js"></script>
+<script>
+h.textContent = `Fistron ad, variant ${VARIANT} (${VARIANTS[VARIANT] ? VARIANTS[VARIANT].file : VARIANTS.flaky.file}): storyboard (${DUR} s)`;
+SCENES.forEach(([a, b, , label], i) => {
+  const d = document.createElement("div");
+  d.className = "c";
+  d.innerHTML = frame(a + (b - a) * 0.6) + `<p><b>${i + 1} · ${a}–${b} s</b> ${label}</p>`;
+  g.appendChild(d);
+});
+</script>

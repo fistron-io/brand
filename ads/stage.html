@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Fistron ad: the stage</title>
+<!-- The stage render.js films frame by frame: 1920x1080, the variant in its address (#flaky,
+     #cause, #aicode, #slowci). IBM Plex from npm install, Noto Color Emoji the system's (its
+     npm build is drawn with SVG glyphs, which Chromium does not draw), the poses and the logo
+     from this repository. -->
+<style>
+@font-face{font-family:"IBM Plex Sans";font-weight:400;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212,U+2715}
+@font-face{font-family:"IBM Plex Sans";font-weight:400;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-ext-400-normal.woff2);unicode-range:U+0100-024F}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212,U+2715}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-ext-500-normal.woff2);unicode-range:U+0100-024F}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212,U+2715}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;src:url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-ext-600-normal.woff2);unicode-range:U+0100-024F}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212,U+2715}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-400-normal.woff2);unicode-range:U+0100-024F}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212,U+2715}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;src:url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-500-normal.woff2);unicode-range:U+0100-024F}
+html,body{margin:0;background:#0b1026;width:1920px;height:1080px;overflow:hidden}#s svg{display:block;width:1920px;height:1080px}
+</style>
+<div id="pre" style="position:absolute;left:-9999px"></div><div id="s"></div>
+<script src="film.js"></script>
+<script>
+// every pose, the logo and every face of the fonts loaded before the first frame: a font is
+// fetched when text first needs it, which would be in the middle of a scene
+const imgs = ["investigating", "quarantine", "chase", "main", "lightbulb", "redpen", "stamp", "conductor"]
+  .map((n) => `../mascot/static/fistronek-${n}-on-dark.svg`)
+  .concat(["../logo/fistron-lockup-on-dark.svg"]);
+const faces = [["IBM Plex Sans", [400, 500, 600]], ["IBM Plex Mono", [400, 500]]]
+  .flatMap(([family, weights]) => weights.map((w) => document.fonts.load(`${w} 40px "${family}"`, "Fištrónek ✕")));
+window.ready = Promise.all([
+  ...imgs.map((u) => new Promise((r) => { const i = new Image(); i.onload = r; i.onerror = r; i.src = u; pre.appendChild(i); })),
+  ...faces,
+]);
+window.show = (t) => { s.innerHTML = frame(t); };
+</script>
