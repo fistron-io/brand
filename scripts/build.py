@@ -212,6 +212,19 @@ def build_heads():
               f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">{head_inner(WHITE, state)}</svg>')
 
 
+# ---------------------------------------------------------------- props
+
+def build_props():
+    """Fištrónek's props (Fistron's finding 645): each still, inlined or on a dark ground,
+    and the page that shows them beside the poses they go with."""
+    import props
+
+    for name in props.PROPS:
+        write(f"mascot/props/{name}.svg", props.svg(name))
+        write(f"mascot/props/{name}-on-dark.svg", props.svg(name, dark=True))
+    write("mascot/props/preview.html", props.preview())
+
+
 # ---------------------------------------------------------------- tokens
 
 def build_tokens():
@@ -248,6 +261,7 @@ if __name__ == "__main__":
     build_tokens()
     build_logo()
     build_mascot()
+    build_props()
     build_status()
     build_heads()
     print("done")

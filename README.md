@@ -109,6 +109,18 @@ A pose moves as many parts as its story needs (he sips, the checkbox hops, he bl
 
 Rules: a pose moves as many parts as its story needs (the earlier poses, drawn when one part moved, stay as they are until one is redrawn); loops are calm (0.35-3.5 s) and nothing flashes; everything stops under `prefers-reduced-motion`, and the still pose reads on its own. He illustrates, he never replaces a status icon, and he never appears in a headline, in a table's row or beside a price; the green checkbox means only checked, passed, OK. On a pricing page he illustrates a section beside its heading, works (`working`) beside what is in development and has his coffee (`coffee`) beside what is available now; the status icon beside the label stays and does not move. `hourglass` illustrates a long wait, never instead of the `running` icon, which stays in rows and chips; `waiting` stands beside a feature page's spinner while its work runs, never instead of it, and gives way to the head (passed or frowning) when the work ends. The figures in his lines (40 MB, 02:00, "last March") are examples: a page gives the real value it knows, else leaves the figure out.
 
+### His props
+
+Small still things he holds or uses beside a pose in the product chat's short animations: the page that uses one moves it, never longer than the step it shows, and nothing moves under `prefers-reduced-motion`. `mascot/props/<prop>.svg` follows the page's outline when inlined; `mascot/props/<prop>-on-dark.svg` is for dark grounds. `mascot/props/preview.html` shows each beside the poses it goes with.
+
+| Prop | Goes with | Use |
+| --- | --- | --- |
+| plane | plane | a step that sends: a fix, a test, a reply to its repository |
+| binder | desk, clipboard | a step that saves or keeps: a result, a plan, a decision |
+| scroll | investigating, newspaper | a long log read |
+| glasses | redpen | a review |
+| watch | waiting, hourglass | waiting for a CI run or a pipeline |
+
 **Flaky** is the flaky-test gremlin: a round, spiky creature split down the middle, red (`status-failed`) left and leaf right. He appears only with the flaky state or in the mascot's scenes, never as a generic error.
 
 ## Status icons
@@ -149,7 +161,7 @@ The frowning head is a state, never the logo: the mark keeps its one face. The h
 | `tokens/tokens.json` | The tokens (source). Colours with light and dark values, type scale, spacing, radii. |
 | `tokens/tokens.css` | Generated CSS custom properties. Names follow the fistron.io stylesheet: colours get a `color-` prefix (`--color-indigo`), except `surface-*`, `btn-*`, `status-*` and `crow-*`. Dark values under `[data-theme="dark"]` and `prefers-color-scheme: dark`. |
 | `logo/` | Marks, wordmark, lockup, `favicon.svg` (follows the system theme), `favicon-32.png`, `app-icon.svg`, `apple-touch-icon.png`, `app-icon-512.png`. |
-| `mascot/` | The animated poses, `fistronek.css` (their animation), `static/` still versions. |
+| `mascot/` | The animated poses, `fistronek.css` (their animation), `static/` still versions, `props/` his props and their preview. |
 | `status/` | The status icons and `status.css` (their animation) for inlining in the GUI; `status/animated/` the same icons with the animation inside the file, for `<img>` (website, docs, README). The four heads of a big state (`head-passed`, `head-failed`, `head-attention`, `head-unknown`) and their `-on-dark` versions. |
 | `scripts/` | The generators every file above comes from. |
 
