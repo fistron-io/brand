@@ -1,4 +1,4 @@
-"""The thirty-six Fištrónek poses in the brand style C. A pose moves as many
+"""The thirty-seven Fištrónek poses in the brand style C. A pose moves as many
 parts as its story needs (since 2026-11-18; one part, or several one after
 another, before); the loop stays calm and the pose still reads when nothing
 moves."""
@@ -331,7 +331,37 @@ def N(name, dark=False):
         body = crow(V, dark, args, wing=w, item=phones + cheek)
         body = body.replace(gen.eye(s, V, **args), happy)
         return shadow(64, dark) + laptop + notes + heart + f'<g transform="translate(-14 0)">{body}</g>'
+    # ------------------------------------------------ 2026-12-14: talking it over with the model
+    if name == "debating":
+        # a chat asks a model: he asks "?" with his beak and his wing; the model's chip answers
+        # "..." and he tilts his head to listen; one round of the loop is one call. Still, both
+        # bubbles stay: he has asked, the model answers. Wider than a pose (VIEWBOX): the model
+        # stands beside him.
+        args = dict(px=4, py=3, brow="M114 52 Q124 44 136 58")
+        w = wingpath("M92 114 Q124 102 156 110 L174 116 L154 120 Q124 126 98 128 Z", dark, "gesture", "98px 120px")
+        body = crow(V, dark, args, wing=w)
+        # the beak in two halves, the lower one talking
+        jaw = (f'<g class="jaw" style="transform-origin:145px 79px">{sh("M143 79 L170 81 L143 90 Z", LEG, s)}</g>'
+               + sh("M143 66 L174 79 L143 79 Z", s["beak"], s))
+        body = body.replace(sh(gen.BEAK, s["beak"], s), jaw)
+        # the head (tuft, head, beak, eye and brow) tilts as one to listen
+        start = body.index(sh(gen.TUFT, s["fill"], s))
+        end = body.index(gen.eye(s, V, **args)) + len(gen.eye(s, V, **args))
+        body = body[:start] + f'<g class="listen" style="transform-origin:110px 100px">{body[start:end]}</g>' + body[end:]
+        mark = IND  # the bubbles stay white on a dark page: their signs stay indigo
+        ask = (f'<g class="ask"><path d="M186 14 H256 Q266 14 266 24 V48 Q266 58 256 58 H200 L186 70 L190 58 Q180 58 180 48 V24 Q180 14 186 14 Z" fill="#fff"{ow(dark)}/>'
+               + line("M215 28 Q215 21 223 21 Q231 21 231 28 Q231 33 223 36 V40", mark, 4.5)
+               + f'<circle cx="223" cy="48" r="2.8" fill="{mark}"/></g>')
+        reply = (f'<g class="reply"><path d="M240 64 H300 Q310 64 310 74 V96 Q310 106 300 106 H290 L286 118 L276 106 H250 Q240 106 240 96 V74 Q240 64 250 64 Z" fill="#fff"{ow(dark)}/>'
+                 + "".join(f'<circle class="dot{i + 1}" cx="{258 + 17 * i}" cy="85" r="4.5" fill="{mark}"/>' for i in range(3)) + '</g>')
+        model = (f'<g class="answer" style="transform-origin:284px 146px"><rect x="262" y="124" width="44" height="44" rx="10" fill="{CLOUD}"{ow(dark)}/>'
+                 + line("M262 136 h-6 M262 146 h-6 M262 156 h-6 M306 136 h6 M306 146 h6 M306 156 h6")
+                 + f'<path d="M284 133 L288 142 L297 146 L288 150 L284 159 L280 150 L271 146 L280 142 Z" fill="{mark}"/></g>')
+        return shadow(40, dark) + f'<g transform="translate(-16 0)">{body}</g>' + ask + reply + model
     raise KeyError(name)
+
+# a pose wider than the others: what it talks to stands beside him
+VIEWBOX = {"debating": "0 0 320 185"}
 
 NEW_CSS = """
 .sip{animation:sip 3.2s ease-in-out infinite}
@@ -369,8 +399,24 @@ NEW_CSS = """
 @keyframes stepr{0%,15%,30%,45%,60%,100%{transform:rotate(0)}7.5%,37.5%{transform:rotate(-14deg)}22.5%,52.5%{transform:rotate(14deg)}}
 .check{animation:check 3.5s ease-in-out infinite}
 @keyframes check{0%,56%{transform:rotate(34deg)}68%,92%{transform:rotate(0)}100%{transform:rotate(34deg)}}
+.jaw{animation:jaw 3.5s ease-in-out infinite}
+@keyframes jaw{0%,100%{transform:rotate(0)}5%{transform:rotate(18deg)}11%{transform:rotate(1deg)}17%{transform:rotate(16deg)}23%{transform:rotate(0)}30%{transform:rotate(18deg)}37%{transform:rotate(1deg)}42%,99%{transform:rotate(0)}}
+.ask{animation:ask 3.5s ease-in-out infinite}
+@keyframes ask{0%{opacity:0}4%,42%{opacity:1}48%,100%{opacity:0}}
+.reply{animation:reply 3.5s ease-in-out infinite}
+@keyframes reply{0%,48%{opacity:0}53%,92%{opacity:1}97%,100%{opacity:0}}
+.listen{animation:listen 3.5s ease-in-out infinite}
+@keyframes listen{0%,46%,100%{transform:rotate(0)}54%,90%{transform:rotate(7deg)}}
+.answer{animation:answer 3.5s ease-in-out infinite}
+@keyframes answer{0%,48%,100%{transform:translateY(0)}56%{transform:translateY(-4px)}64%{transform:translateY(0)}72%{transform:translateY(-4px)}80%{transform:translateY(0)}}
+.gesture{animation:gesture 3.5s ease-in-out infinite}
+@keyframes gesture{0%,44%,100%{transform:rotate(0)}8%{transform:rotate(-24deg)}18%{transform:rotate(-6deg)}28%{transform:rotate(-26deg)}38%{transform:rotate(-4deg)}}
+.dot1{animation:dot 1s infinite}
+.dot2{animation:dot 1s .2s infinite}
+.dot3{animation:dot 1s .4s infinite}
+@keyframes dot{0%,100%{opacity:.25}50%{opacity:1}}
 """
-NEW = ["coffee","redpen","teacher","empty","hourglass","lost","megaphone","juggle","memory","scales","remote","alarm","piggy","suitcase","plane","newspaper","grow","waiting","enjoy"]
+NEW = ["coffee","redpen","teacher","empty","hourglass","lost","megaphone","juggle","memory","scales","remote","alarm","piggy","suitcase","plane","newspaper","grow","waiting","enjoy","debating"]
 
 
 ALL=["main","investigating","skeptical","chase","telescope","broom","stamp","conductor","chef","desk","quarantine",

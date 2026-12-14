@@ -134,12 +134,16 @@ MASCOT_CSS = re.sub(r'</?style>', '', skeleton.CSS).strip() + EXTRA_CSS
 
 
 def build_mascot():
+    import poses
+
     for pose in ALL:
         light, dark = P(pose, False), P(pose, True)
+        # a pose is 200 x 185; a wider one keeps his size and height, what it talks to beside him
+        vb = poses.VIEWBOX.get(pose, "0 0 200 185")
         write(f"mascot/fistronek-{pose}.svg",
-              f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 185"><style>{MASCOT_CSS}</style>{themable(light)}</svg>')
-        write(f"mascot/static/fistronek-{pose}.svg", f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 185">{static(light)}</svg>')
-        write(f"mascot/static/fistronek-{pose}-on-dark.svg", f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 185">{static(dark)}</svg>')
+              f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}"><style>{MASCOT_CSS}</style>{themable(light)}</svg>')
+        write(f"mascot/static/fistronek-{pose}.svg", f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}">{static(light)}</svg>')
+        write(f"mascot/static/fistronek-{pose}-on-dark.svg", f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}">{static(dark)}</svg>')
     write("mascot/fistronek.css", MASCOT_CSS)
 
 
