@@ -45,6 +45,8 @@ def catalogue():
             raise ValueError("Shift-left steps must be ordered and contiguous")
         if not step["href"].startswith(("https://fistron.io/", "https://docs.fistron.io/")):
             raise ValueError("Missing Fistron link")
+    if len(steps) != 5 or any(abs(s["end"] - s["start"] - 4) > .001 for s in steps):
+        raise ValueError("Shift-left needs five four-second chapters")
     if "shift-left" not in groups[shift["audience"]]["films"]:
         raise ValueError("Shift-left audience must match the playlist")
     films["shift-left"].update(shift)
@@ -82,16 +84,14 @@ def shift_page(out, film):
     (out / "shift-left.json").write_text(json.dumps(film, indent=2, ensure_ascii=False) + "\n")
 
 
-# Source frames and output frames at 30 fps. Keep the 35 s presentation
-# master intact and give the website the same 21 s slot as the other films.
+# Retain every frame of the five steps in both cuts. Only the opening,
+# reaction and signature change speed for the 35-second website film.
 def web_cut():
-    # "This is how." runs from 3.5 to 6.5 s. Preserve all five chapter lengths.
-    cuts = [(0, 54, 21), (54, 150, 72), (150, 174, 12), (174, 282, 90)]
-    cuts += [(n, n + 90, 54) for n in range(282, 732, 90)]
-    cuts += [(732, 807, 24), (807, 1050, 141)]
-    # Select evenly within each scene so chapter boundaries stay frame-exact.
-    if sum(count for _, _, count in cuts) != 630:
-        raise ValueError("Expected 21 seconds at 30 fps")
+    # "This is how." runs from 4 to 7 seconds on the website.
+    cuts = [(0, 54, 27), (54, 150, 78), (150, 174, 15), (174, 282, 90)]
+    cuts += [(282, 882, 600), (882, 957, 45), (957, 1200, 195)]
+    if sum(count for _, _, count in cuts) != 1050:
+        raise ValueError("Expected 35 seconds at 30 fps")
     conditions = []
     for start, stop, count in cuts:
         pos = f"(n-{start})"
@@ -103,9 +103,11 @@ def web_cut():
 
 def web_metadata(film):
     web = copy.deepcopy(film)
-    web.update(duration=21, posterTime=8.0)
-    for i, step in enumerate(web["steps"]):
-        step.update(start=round(6.5 + i * 1.8, 1), end=round(6.5 + (i + 1) * 1.8, 1))
+    offset = film["steps"][0]["start"] - 7
+    web.update(duration=35, posterTime=round(film["posterTime"] - offset, 1))
+    for step in web["steps"]:
+        for key in ("start", "end"):
+            step[key] = round(step[key] - offset, 1)
     return web
 
 

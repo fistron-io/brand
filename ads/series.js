@@ -196,7 +196,7 @@ function story(id, pose, t) {
           1145 + 91 * p(0.24, 0.89),
           553 - 88 * Math.sin(Math.PI * seg(t, 0.24, 0.89)),
           1.41,
-          12 * Math.sin(10 * t),
+          12 * Math.sin(10 * t) * (1 - p(1.1, 1.65)),
         );
         b += appear(1.12, 1654, 565, badge(true, 0.8));
       } else if (step === 2) {
@@ -204,11 +204,13 @@ function story(id, pose, t) {
         b += text("tests/", cx, 397, 47, white, true);
         b += codeLine("test_login.py", 518, grey);
         b += codeLine("test_search.py", 612, grey);
+        // Anchor the first character while typing. The complete filename
+        // stays in place for the remaining 2.6 seconds.
         const proposed = "test_cart.py",
-          n = Math.floor(seg(t, 0.34, 1.6) * proposed.length);
-        b += codeLine(proposed.slice(0, n), 708, mint);
-        b += appear(1.65, 1656, 682, card("Draft", 193, 81, blue, 50));
-        b += appear(1.4, 873, 690, text("+", 0, 25, 92, mint, true));
+          n = Math.floor(seg(t, 0.3, 1.4) * proposed.length);
+        b += txt(proposed.slice(0, n), cx - 256, 708, 71, { mono: true, fill: mint });
+        b += appear(1.4, 1656, 682, card("Draft", 193, 81, blue, 50));
+        b += appear(0.1, 873, 690, text("+", 0, 25, 92, mint, true));
       } else if (step === 3) {
         b += at(1525, 560, screen("", 528, 393) + text("Install", 0, -115, 50));
         b += box(1525, 785, 264, 30, grey, 15) + box(1525, 760, 57, 51, grey, 8);

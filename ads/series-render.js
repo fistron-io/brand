@@ -57,7 +57,7 @@ const file = (i) => String(i + 1).padStart(2, "0") + "-" + list[i][0];
     }
     if (proof) {
       for (const f of row[0] === "shift-left"
-        ? [73, 140, 190, 245, 281, 358, 443, 537, 627, 718, 771, 1026]
+        ? [73, 140, 190, 245, 281, 358, 483, 552, 597, 638, 744, 845, 921, 1176]
         : [73, 137, 200, 246, 299, 610])
         fs.writeFileSync(path.join(out, name + "-" + f + ".jpg"), await shot(f));
     } else {

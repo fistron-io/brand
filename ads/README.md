@@ -186,10 +186,10 @@ manifest, the player and the licence. Keep the rendered files in the release.
 Shift-left is easy to say, hard to do – this is how
 
 The Engineering film follows a cart change from review to installation.
-The 21-second website cut holds “This is how.” for three seconds before
-the five 1.8-second chapters start at 6.5 s.
-The 35-second presentation in the `extended/` folder holds each step for
-three seconds, starting at 9.4 s. Each cut has its own player and chapter
+Both cuts give each of the five steps four seconds. The 35-second website
+film holds “This is how.” from 4 to 7 seconds. The chapters begin at 7, 11,
+15, 19 and 23 seconds. The 40-second presentation in the `extended/` folder
+starts its first step at 9.4 seconds. Each cut has its own player and chapter
 timings. Use the JSON from the same directory as the player.
 
 ```sh

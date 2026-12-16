@@ -3,31 +3,31 @@
   "audience": "engineering",
   "label": "Shift-left",
   "shows": "Fištrónek moves code review, targeted tests and installation to the pull request, then turns repeated feedback into a proposed rule.",
-  "duration": 35,
+  "duration": 40,
   "posterTime": 11.9,
   "steps": [
     {
-      "start": 9.4, "end": 12.4,
+      "start": 9.4, "end": 13.4,
       "title": "Apply team rules",
       "label": "Check the PR against your team’s rules",
       "href": "https://fistron.io/solutions/code-review-rules/",
       "guide": "https://docs.fistron.io/use-review/#the-teams-rules"
     },
     {
-      "start": 12.4, "end": 15.4,
+      "start": 13.4, "end": 17.4,
       "title": "Fast Feedback Loop",
       "label": "Focus fast checks on what changed",
       "href": "https://fistron.io/solutions/fast-feedback-loop/",
       "guide": "https://docs.fistron.io/use-fast-feedback-loop/#3-select-a-changes-tests-within-a-tier"
     },
     {
-      "start": 15.4, "end": 18.4,
+      "start": 17.4, "end": 21.4,
       "title": "Tests that fit the repo",
       "label": "Propose tests that follow repo conventions",
       "href": "https://docs.fistron.io/use-proposed-tests/#propose-a-test"
     },
     {
-      "start": 18.4, "end": 21.4,
+      "start": 21.4, "end": 25.4,
       "title": "Install each pull request",
       "label": "Install the PR build before merge",
       "href": "https://fistron.io/solutions/pr-installation/",
@@ -35,7 +35,7 @@
       "status": "In development"
     },
     {
-      "start": 21.4, "end": 24.4,
+      "start": 25.4, "end": 29.4,
       "title": "Review rules",
       "label": "Turn repeated comments into a proposed rule",
       "href": "https://docs.fistron.io/use-review-rules/#learn-rules-from-your-reviews"
