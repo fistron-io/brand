@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fistron · Solution films</title>
+    <style>
+      /* @license */
+      @font-face {
+        font-family: Plex;
+        src: url(@normal);
+      }
+      @font-face {
+        font-family: Plex;
+        font-weight: 600;
+        src: url(@bold);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --muted: #a9b5d3;
+        --line: #283352;
+        --bright: #ffd452;
+        --card: #161f3b;
+      }
+      body {
+        margin: 0;
+        background: #0a1023;
+        color: #f8faff;
+        font:
+          16px/1.35 Plex,
+          Arial,
+          sans-serif;
+      }
+      main {
+        width: min(94%, 1560px);
+        margin: 0 auto 30px;
+      }
+      button,
+      a {
+        font: inherit;
+        background: none;
+        border: 0;
+        color: inherit;
+        text-decoration: none;
+        cursor: pointer;
+        padding: 0;
+      }
+      button:disabled {
+        opacity: 0.33;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 2px solid var(--bright);
+        outline-offset: 2px;
+      }
+      header,
+      nav,
+      footer,
+      .row,
+      .pill,
+      .line {
+        display: flex;
+        align-items: center;
+      }
+      header {
+        height: 82px;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+        gap: 22px;
+      }
+      header img {
+        width: 139px;
+        display: block;
+      }
+      nav {
+        height: 100%;
+        gap: 30px;
+      }
+      nav button {
+        font-weight: 600;
+        color: var(--muted);
+        height: 100%;
+        position: relative;
+      }
+      nav button[aria-pressed="true"] {
+        color: white;
+      }
+      nav button[aria-pressed="true"]:after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--bright);
+      }
+      nav button:hover,
+      .link:hover {
+        color: var(--bright);
+      }
+      .pill {
+        padding: 10px 15px;
+        gap: 8px;
+        justify-content: center;
+        border: 1px solid #394767;
+        border-radius: 9px;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .pill:not(:disabled):hover {
+        background: #202d52;
+      }
+      svg {
+        flex: none;
+        display: block;
+        width: 19px;
+        height: 19px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .stage {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(315px, 26vw, 410px);
+        gap: clamp(20px, 2.1vw, 38px);
+        margin-top: 30px;
+      }
+      section,
+      aside {
+        min-width: 0;
+      }
+      aside {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      #frame {
+        aspect-ratio: 16/9;
+        position: relative;
+        background: #0d142e;
+        overflow: hidden;
+        border-radius: 15px;
+        border: 1px solid #313d62;
+      }
+      video:not([controls]) {
+        cursor: pointer;
+      }
+      video,
+      #cover {
+        width: 100%;
+        height: 100%;
+        display: block;
+        position: absolute;
+        inset: 0;
+        object-fit: contain;
+      }
+      #cover {
+        cursor: pointer;
+      }
+      #start {
+        position: absolute;
+        bottom: 5%;
+        left: 3%;
+        background: var(--bright);
+        color: #09112c;
+        padding: 12px 18px;
+        font-size: 16px;
+        border: 0;
+        border-radius: 30px;
+        box-shadow: 0 3px 14px #0004;
+      }
+      #start:hover {
+        background: #ffe485;
+      }
+      #start svg {
+        fill: currentColor;
+        width: 15px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .line {
+        justify-content: space-between;
+        gap: 10px;
+        margin: 21px 0 16px;
+      }
+      h1,
+      h2 {
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.16;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(25px, 2.3vw, 40px);
+      }
+      h2 {
+        font-size: 22px;
+      }
+      small,
+      .link,
+      footer {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .row {
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      #next {
+        background: white;
+        color: #0a1023;
+        border-color: white;
+      }
+      #next:not(:disabled):hover {
+        background: #dce5fe;
+      }
+      #save {
+        margin-left: auto;
+        display: flex;
+        gap: 7px;
+        align-items: center;
+      }
+      aside .line {
+        margin: 3px 0 14px;
+      }
+      #films {
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #3a486c transparent;
+        flex: 1 1 0;
+        min-height: 260px;
+        padding-right: 6px;
+      }
+      .entry {
+        display: flex;
+        align-items: center;
+        text-align: left;
+        width: 100%;
+        gap: 13px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        padding: 9px;
+        margin-bottom: 3px;
+        line-height: 1.25;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .entry:hover {
+        background: #131c38;
+      }
+      .entry:focus-visible {
+        outline-offset: -3px;
+      }
+      .entry img {
+        width: 31%;
+        border-radius: 6px;
+        aspect-ratio: 16/9;
+        object-fit: cover;
+      }
+      .entry[aria-current="true"] {
+        background: #1b294b;
+        border-color: #485a85;
+        box-shadow: inset 3px 0 var(--bright);
+      }
+      .entry small {
+        display: block;
+        font-weight: 400;
+        font-size: 13px;
+        margin-top: 5px;
+      }
+      .entry[aria-current="true"] small {
+        color: var(--bright);
+      }
+      footer {
+        justify-content: space-between;
+        border-top: 1px solid var(--line);
+        margin-top: 25px;
+        padding-top: 17px;
+      }
+      label {
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #d4def9;
+      }
+      input {
+        accent-color: var(--bright);
+        width: 17px;
+        height: 17px;
+        margin: 0;
+      }
+      kbd {
+        font: inherit;
+        margin-right: 4px;
+        padding: 0 6px 1px;
+        border-radius: 5px;
+        border: 1px solid #344267;
+      }
+      @media (min-width: 950px) and (max-height: 850px) {
+        header {
+          height: 65px;
+        }
+        .stage {
+          margin-top: 20px;
+        }
+        .line {
+          margin: 14px 0;
+        }
+        .pill {
+          padding: 8px 12px;
+        }
+        footer {
+          margin-top: 17px;
+          padding-top: 12px;
+        }
+        main {
+          max-width: max(1060px, calc((100vh - 278px) * 1.78 + 27vw));
+        }
+      }
+      @media (max-width: 950px) {
+        .stage {
+          grid-template-columns: 1fr;
+          margin-top: 18px;
+        }
+        #films {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 4px;
+          overflow: visible;
+          flex: auto;
+          min-height: 0;
+          padding: 0;
+        }
+        aside {
+          grid-row: 3;
+        }
+        footer {
+          grid-row: 2;
+          margin: 0;
+          padding: 14px 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .entry {
+          font-size: 15px;
+        }
+        header {
+          flex-wrap: wrap;
+          height: auto;
+          gap: 8px;
+          padding: 14px 0 0;
+        }
+        nav {
+          width: 100%;
+          order: 3;
+          gap: 24px;
+          height: 52px;
+        }
+        header img {
+          width: 118px;
+        }
+        #start {
+          font-size: 13px;
+          padding: 8px 14px;
+        }
+      }
+      @media (min-width: 951px) {
+        footer {
+          grid-column: 1/-1;
+          margin-top: 0;
+        }
+      }
+      @media (max-width: 660px) {
+        nav {
+          gap: 18px;
+          font-size: 14px;
+        }
+        #films {
+          display: block;
+        }
+        .keys {
+          display: none;
+        }
+        .entry img {
+          max-width: 109px;
+        }
+        .stage {
+          gap: 16px;
+        }
+        .line {
+          margin: 14px 0;
+        }
+        #save span,
+        .wide {
+          display: none;
+        }
+        .pill {
+          padding: 9px 10px;
+          font-size: 13px;
+          gap: 5px;
+        }
+        h1 {
+          font-size: 24px;
+        }
+        #start {
+          bottom: 7%;
+          left: 3%;
+          padding: 8px 11px;
+        }
+        #frame {
+          border-radius: 9px;
+        }
+        #save {
+          padding: 8px;
+        }
+        main {
+          width: 93%;
+        }
+        .row {
+          gap: 6px;
+        }
+        aside .line {
+          margin: 0 4px 10px;
+        }
+      }
+      @media (max-width: 370px) {
+        nav {
+          gap: 10px;
+          font-size: 13px;
+        }
+        .pill {
+          padding: 8px;
+        }
+        .pill svg {
+          width: 15px;
+        }
+        #save {
+          margin-left: 0;
+        }
+      }
+
+      #chapters {
+        margin-top: 21px;
+      }
+      #chapters h2 {
+        margin: 0 0 16px;
+      }
+      .chapter {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 13px 2px;
+        border-top: 1px solid var(--line);
+      }
+      .chapter a {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        line-height: 1.28;
+        font-weight: 600;
+      }
+      .chapter a::after {
+        content: "";
+        flex: none;
+        width: 10px;
+        height: 10px;
+        margin-right: 5px;
+        border-top: 2px solid currentColor;
+        border-right: 2px solid currentColor;
+        background: linear-gradient(135deg, transparent 43%, currentColor 44% 56%, transparent 57%);
+        color: var(--muted);
+      }
+      .chapter a:hover,
+      .chapter a:hover::after {
+        color: var(--bright);
+      }
+      .chapter button {
+        flex: none;
+        display: grid;
+        place-items: center;
+        gap: 3px;
+        color: var(--muted);
+        font-size: 12px;
+        min-width: 42px;
+      }
+      .chapter b {
+        display: grid;
+        place-items: center;
+        background: var(--card);
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+      }
+      .chapter[aria-current="true"] b,
+      .chapter button:hover b {
+        color: #12182b;
+        background: var(--bright);
+      }
+      .chapter[aria-current="true"] a {
+        color: var(--bright);
+      }
+      .chapter small {
+        display: block;
+        color: var(--bright);
+        font-size: 12px;
+        margin-top: 3px;
+      }
+      .solo #chapters {
+        margin: 0;
+      }
+      .solo #chapters h2 {
+        font-size: clamp(23px, 2.1vw, 34px);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin-bottom: 20px;
+      }
+      .solo header {
+        height: 72px;
+        padding: 0;
+        flex-wrap: nowrap;
+      }
+      .solo header nav {
+        display: none;
+      }
+      .solo .stage {
+        grid-template-columns: minmax(0, 1fr) clamp(315px, 28vw, 440px);
+      }
+      @media (max-width: 950px) {
+        .solo .stage {
+          grid-template-columns: 1fr;
+        }
+        .solo #chapters h2 {
+          margin-bottom: 14px;
+        }
+        .solo aside {
+          grid-row: 2;
+        }
+        .solo footer {
+          grid-row: 3;
+        }
+        .solo header {
+          height: 60px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img alt="Fistron" src="@logo" />
+        <nav aria-label="Audience"></nav>
+      </header>
+      <div class="stage">
+        <section aria-label="Film player">
+          <div id="frame">
+            <video controls playsinline muted preload="metadata"></video><img id="cover" alt="" /><button
+              class="pill"
+              id="start"
+            >
+              <svg viewBox="0 0 24 24"><path d="M5 3v18l15-9z" /></svg>Play<span class="wide" id="runtime"></span>
+            </button>
+          </div>
+          <div class="line">
+            <h1 aria-live="polite"></h1>
+            <small id="pos"></small>
+          </div>
+          <div class="row">
+            <button id="prev" class="pill" aria-label="Previous film">
+              <svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" /></svg><span class="wide">Previous</span>
+            </button>
+            <button id="next" class="pill">
+              Next<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg>
+            </button>
+            <button class="pill" id="freeze" title="Pause on the solution for a live demo">
+              <svg viewBox="0 0 24 24">
+                <rect x="2" y="4" width="20" height="14" rx="2" />
+                <path d="M8 21h8M12 18v3M10 9v4m4-4v4" /></svg
+              >Show feature
+            </button>
+            <a class="link" id="save" download aria-label="Download selected video"
+              ><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg
+              ><span>MP4 · 720p</span></a
+            >
+          </div>
+          <div id="chapters" hidden></div>
+        </section>
+        <aside>
+          <div class="line">
+            <h2>Playlist</h2>
+            <small id="count"></small>
+          </div>
+          <div id="films"></div>
+        </aside>
+        <footer>
+          <label><input id="auto" type="checkbox" autocomplete="off" />Play next automatically</label
+          ><span class="keys"
+            ><kbd>Space</kbd> Play / pause　<kbd>←</kbd><kbd>→</kbd> Switch film　<kbd>F</kbd> Full screen</span
+          >
+        </footer>
+      </div>
+    </main>
+    <script>
+      const groups = FILM_GROUPS,
+        $ = (s) => document.querySelector(s),
+        v = $("video"),
+        list = $("#films"),
+        cover = $("#cover"),
+        start = $("#start"),
+        auto = $("#auto");
+      const tabs = Object.keys(groups);
+      let group = tabs[0],
+        index = 0,
+        films = [];
+      const pretty = (n) => String(n).padStart(2, "0");
+      const solo = tabs.length === 1 && groups[tabs[0]].films.length === 1;
+      const chapters = $("#chapters");
+      if (solo) {
+        document.body.classList.add("solo");
+        $("aside").replaceChildren(chapters);
+        for (const id of ["#prev", "#next", "#pos", "footer"]) $(id).hidden = true;
+        const label = document.createElement("small");
+        label.textContent = groups[tabs[0]].name;
+        $("header").append(label);
+        document.title = "Fistron · " + groups[tabs[0]].films[0].title;
+      }
+      function highlight() {
+        const steps = films[index]?.steps;
+        if (!steps) return;
+        steps.forEach((s, j) =>
+          chapters.children[j + 1].setAttribute("aria-current", v.currentTime >= s.start && v.currentTime < s.end),
+        );
+      }
+      function showChapters(f) {
+        chapters.replaceChildren();
+        chapters.hidden = !f.steps;
+        if (!f.steps) return;
+        const h = document.createElement("h2");
+        h.textContent = f.description;
+        chapters.append(h);
+        f.steps.forEach((s, j) => {
+          const row = document.createElement("div");
+          row.className = "chapter";
+          const button = document.createElement("button");
+          button.setAttribute("aria-label", "Play step " + (j + 1) + ": " + s.title);
+          button.title = "Play this step";
+          const num = document.createElement("b");
+          num.textContent = j + 1;
+          button.append(num, "0:" + pretty(Math.floor(s.start)));
+          button.onclick = () => {
+            v.currentTime = s.start;
+            run();
+            if (innerWidth <= 950) $("#frame").scrollIntoView({ block: "start" });
+          };
+          const link = document.createElement("a");
+          link.href = s.href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.onclick = () => v.pause();
+          const label = document.createElement("span");
+          label.textContent = s.label;
+          if (s.status) {
+            const tag = document.createElement("small");
+            tag.textContent = s.status;
+            label.append(tag);
+          }
+          link.append(label);
+          row.append(button, link);
+          chapters.append(row);
+        });
+      }
+      v.ontimeupdate = highlight;
+      function choose(i, play = false) {
+        if (i < 0 || i >= films.length) return;
+        index = i;
+        const f = films[i];
+        v.pause();
+        v.controls = true;
+        v.src = f.video;
+        $("#runtime").textContent = (f.duration || 21) + " s";
+        showChapters(f);
+        v.setAttribute("aria-label", f.title);
+        cover.src = v.poster = f.poster;
+        cover.hidden = start.hidden = false;
+        $("h1").textContent = f.title;
+        $("#pos").textContent = pretty(i + 1) + " / " + pretty(films.length);
+        $("#save").href = f.video;
+        $("#save").download = f.video.split("/").pop();
+        $("#prev").disabled = i === 0;
+        $("#next").disabled = i === films.length - 1;
+        Array.from(list.children).forEach((el, j) => el.setAttribute("aria-current", i === j));
+        if (solo) return;
+        const el = list.children[i],
+          a = el.getBoundingClientRect(),
+          b = list.getBoundingClientRect();
+        if (a.bottom > b.bottom) list.scrollTop += a.bottom - b.bottom + 3;
+        else if (a.top < b.top) list.scrollTop += a.top - b.top - 3;
+        if (play) run();
+      }
+      function run() {
+        v.play().catch(() => {
+          if (v.paused) cover.hidden = start.hidden = false;
+        });
+      }
+      function toggle() {
+        v.paused ? run() : v.pause();
+      }
+      function pick(key) {
+        group = key;
+        films = groups[key].films;
+        document.querySelectorAll("nav button").forEach((b, j) => b.setAttribute("aria-pressed", tabs[j] === key));
+        if (solo) {
+          choose(0);
+          return;
+        }
+        const secs = films.reduce((sum, f) => sum + (f.duration || 21), 0);
+        $("#count").textContent =
+          films.length + " films · " + Math.floor(secs / 60) + " min " + pretty(secs % 60) + " s";
+        list.replaceChildren();
+        films.forEach((f, i) => {
+          const b = document.createElement("button");
+          b.className = "entry";
+          const img = document.createElement("img");
+          img.src = f.poster;
+          img.alt = "";
+          const title = document.createElement("span");
+          title.textContent = f.title;
+          const sub = document.createElement("small");
+          sub.textContent =
+            pretty(i + 1) + "  ·  0:" + pretty(f.duration || 21) + (f.badge ? "  ·  " + f.badge : "");
+          title.append(sub);
+          b.append(img, title);
+          b.onclick = () => {
+            choose(i, true);
+            if (innerWidth <= 950) $("#frame").scrollIntoView({ block: "start" });
+          };
+          list.append(b);
+        });
+        list.scrollTop = 0;
+        choose(0);
+      }
+      tabs.forEach((key) => {
+        const b = document.createElement("button");
+        b.textContent = groups[key].name;
+        b.onclick = () => {
+          if (group !== key) {
+            pick(key);
+            location.hash = key;
+          }
+        };
+        $("nav").append(b);
+      });
+      function route() {
+        const k = location.hash.slice(1);
+        return tabs.includes(k) ? k : tabs[0];
+      }
+      onhashchange = () => {
+        if (route() !== group) pick(route());
+      };
+      v.onclick = () => {
+        if (!v.controls) run();
+      };
+      v.onplay = () => {
+        v.controls = true;
+        cover.hidden = start.hidden = true;
+      };
+      v.onended = () => {
+        if (auto.checked && index + 1 < films.length) choose(index + 1, true);
+      };
+      start.onclick = cover.onclick = run;
+      $("#prev").onclick = () => choose(index - 1, true);
+      $("#next").onclick = () => choose(index + 1, true);
+      $("#freeze").onclick = () => {
+        v.pause();
+        v.controls = false;
+        v.currentTime = films[index].posterTime || 9.95;
+        cover.hidden = start.hidden = true;
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (e.code === "Space" && !e.target.matches("input,video,button:focus-visible,a:focus-visible")) {
+          e.preventDefault();
+          toggle();
+        }
+        if (e.code === "ArrowRight" || e.code === "ArrowLeft") {
+          e.preventDefault();
+          choose(index + (e.code === "ArrowRight" ? 1 : -1), true);
+        }
+        if (e.code === "KeyF") {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else {
+            if (!cover.hidden) run();
+            if (v.requestFullscreen) v.requestFullscreen();
+            else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+          }
+        }
+      });
+      pick(route());
+    </script>
+  </body>
+</html>

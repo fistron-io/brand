@@ -93,3 +93,119 @@ Chromium does not draw) and ffmpeg with libx264.
 `stage.html` shows one frame, `frame(t)`, at a time. `render.js` films each scene frame by
 frame and pipes it to ffmpeg, a file a scene, then joins them into one video in `ads/out/`,
 which git ignores; `--out <dir>` writes elsewhere.
+
+## Visual shorts
+
+Each 18-second short opens on a tired engineer. The problem appears at 1.8 s,
+panic sets in at 5 s and Fištrónek steps in at 5.8 s. The engineer smiles at
+9.5 s. The original Elevate animation begins at 12 s with longer holds on
+both lines of the tagline. The first four stories use the same examples as the ad. The others show
+log filtering for AI, signed audit evidence and a migration rehearsal.
+Use the ONLY environment variable to render a subset, for example
+`ONLY=tokens,audit,migration node ads/shorts-render.js ads/out`.
+
+After installing the dependencies above, run `node ads/shorts-render.js ads/out`.
+Set `CHROMIUM` to a system Chromium executable to use it instead of Playwright's
+bundled browser. Add `--proof` after the output directory for stills. The renderer
+serves the stage locally through Playwright request interception.
+
+## Fast Feedback Loop pilot
+
+Run `node ads/shorts-render.js ads/out --pilot` for the 21-second pilot.
+Add `--proof` to sample the scenes. The pilot shows one way to get a failure
+back to the engineer while the full suite runs. Its title names the feature.
+At 12.9 seconds the lockup and Assurance as a Platform (AaaP) rise together and stay visible as
+the original Elevate sequence and call to action appear.
+
+## Solutions series
+
+The series uses the approved pilot timeline. Each row of `series.json` holds
+the solution slug, film title, sketch or pose, and any pre-release status. A fifth value of `false` hides the status badge while retaining the solutions call to action.
+Check the rows against the [solutions catalogue](https://fistron.io/solutions/)
+before publishing. Pre-release films point to the solutions page.
+Keep them separate from films for available features on the site.
+
+Run `node ads/series-render.js ads/out/series` after the setup above. Add
+`--proof` for six stills per film. To render a selection, set `ONLY=1,5,20`
+using one-based positions. Set `PARTS` to store intermediate clips outside
+the output directory. Set `REUSE=1` only if the shared intro, reaction and
+ending clips are already present and unchanged. The renderer accepts
+`CHROMIUM` just like the shorts renderer. Each final movie is silent
+Full HD at 30 fps. The problem starts at 1.8 s, the feature at 5.8 s,
+the engineer's relief at 10.4 s and the platform signature at 12.9 s.
+
+### Website and presentations
+
+To produce the review and documentation films from the repository root
+after the [rendering setup](#rendering), run the following command.
+
+```sh
+python3 ads/package-series.py --render code-review documentation-from-code
+```
+
+Take the MP4 and JPEG pairs from `ads/out/web/films/` and the full playlist
+manifest from `ads/out/web/audiences.json`. This selection skips all other
+renders. The full build below also writes `fistron-films-web.zip`.
+
+Unpack the full archive and open `index.html`. The Engineering and
+Management & Organization playlists follow [audiences.json](audiences.json).
+The player stops after each film by default. **Show feature** pauses on the
+example for a live demo. The archive works offline.
+
+For the site, read the expanded `audiences.json` in the archive. Each film
+has an `id`, a `solution` matching the website catalogue, and relative
+`video` and `poster` paths. Pick one film per solution and copy just its
+MP4 and JPEG to `public/films/`. Keep the site's capability status as the
+source of truth for previews. A hidden badge does not change availability.
+Preserve the existing featured order.
+
+| Film ID | Website solution | What the film shows |
+| --- | --- | --- |
+| `code-review` | `code-review-rules` | Fištrónek suggests returning a boolean directly instead of branching. The example follows [Google's guidance on complexity](https://google.github.io/eng-practices/review/reviewer/looking-for.html#complexity). |
+| `code-review-rules` | `code-review-rules` | The team's naming convention. Keep this alternative in the presentation. |
+| `documentation-from-code` | `documentation-from-code` | Code, tests and CI change. Fištrónek turns the CI retry setting into a README draft for review. |
+
+When using the complexity example, set the website film ID to `code-review`
+and keep the solution ID `code-review-rules`. Update the film descriptions
+with the selected examples. The documentation film shows two retries on
+failure.
+
+To check the playlists or rebuild the archive after rendering the series,
+run these commands from the repository root with Python 3 and ffmpeg installed.
+
+```sh
+python3 ads/package-series.py --check
+python3 ads/package-series.py --masters ads/out/series --out ads/out/web
+```
+
+The archive contains silent H.264 films at 1280 × 720, posters, the expanded
+manifest, the player and the licence. Keep the rendered files in the release.
+
+### Shift-left
+
+Shift-left is easy to say, hard to do – this is how
+
+The Engineering film follows a cart change from review to installation.
+Both cuts give each of the five steps four seconds. The 35-second website
+film holds “This is how.” from 4 to 7 seconds. The chapters begin at 7, 11,
+15, 19 and 23 seconds. The 40-second presentation in the `extended/` folder
+starts its first step at 9.4 seconds. Each cut has its own player and chapter
+timings. Use the JSON from the same directory as the player.
+
+```sh
+python3 ads/package-series.py --render shift-left --out ads/out/shift-left
+```
+
+Open `shift-left.html` in the output folder or unpack the
+`fistron-shift-left` artifact from the Review solution films workflow.
+Copy `films/shift-left.mp4` and `films/shift-left.jpg` into `public/films/`.
+Use `shift-left.yaml` for the item in `src/content/en/films.yaml`.
+Use the numbers to seek and the labels to open the corresponding feature.
+The links live in the player and in `shift-left.json` alongside the MP4.
+For a website integration, keep the chapter links accessible when the
+video is paused or has ended. Highlight the step from `start` inclusive
+to `end` exclusive in seconds. Use `href` as the feature link.
+
+The fourth step carries the website's development status for PR installation.
+The last step proposes a review rule for human consideration. The current
+status of each underlying solution belongs to the website catalogue.

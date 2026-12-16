@@ -1,0 +1,39 @@
+{
+  "engineering": {
+    "name": "Engineering",
+    "films": [
+      "shift-left",
+      "code-review",
+      "documentation-from-code",
+      "code-review-rules",
+      "ai-written-code",
+      "developer-assistant",
+      "fewer-tokens",
+      "become-a-developer",
+      "quality-improvement",
+      "failed-build",
+      "fast-feedback-loop",
+      "pr-installation",
+      "manual-verification",
+      "happy-path-story",
+      "continuous-verification",
+      "migration-assurance"
+    ]
+  },
+  "management": {
+    "name": "Management & Organization",
+    "films": [
+      "end-to-end",
+      "measurable-quality",
+      "expand-and-grow",
+      "agile-transformation",
+      "release-validation-report",
+      "compliance",
+      "sovereignty",
+      "resilience",
+      "supplier-acceptance",
+      "cyber-resilience-act",
+      "platform-partners"
+    ]
+  }
+}
