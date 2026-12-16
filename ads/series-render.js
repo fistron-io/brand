@@ -3,6 +3,7 @@ const fs = require("fs"),
   { chromium } = require("playwright"),
   { spawn, execFileSync } = require("child_process"),
   { once } = require("events");
+const shiftLeft = require("./shift-left.json");
 const list = require("./series.json"),
   root = path.resolve(__dirname, ".."),
   out = path.resolve(process.argv[2] || "ads/out/series"),
@@ -23,9 +24,13 @@ const file = (i) => String(i + 1).padStart(2, "0") + "-" + list[i][0];
     });
     await p.goto("http://brand.local/ads/stage.html#" + row[2]);
     for (const s of ["shorts", "series"]) await p.addScriptTag({ url: "http://brand.local/ads/" + s + ".js" });
+    await p.evaluate((data) => {
+      window.shiftLeft = data;
+    }, shiftLeft);
     await p.evaluate(async (row) => {
       await window.ready;
       const loads = ["../logo/fistron-mark.svg", POSE("broom"), POSE("stamp")];
+      if (row[0] === "shift-left") loads.push(POSE("working"), POSE("chef"), POSE("teacher"));
       if (!legacy.includes(row[2])) loads.push(POSE(row[2]));
       await Promise.all(
         loads.map((src) => {
@@ -51,7 +56,9 @@ const file = (i) => String(i + 1).padStart(2, "0") + "-" + list[i][0];
       );
     }
     if (proof) {
-      for (const f of [73, 137, 200, 246, 299, 610])
+      for (const f of row[0] === "shift-left"
+        ? [73, 140, 212, 298, 383, 477, 567, 658, 711, 966]
+        : [73, 137, 200, 246, 299, 610])
         fs.writeFileSync(path.join(out, name + "-" + f + ".jpg"), await shot(f));
     } else {
       async function segment(key, a, z) {
@@ -102,7 +109,11 @@ const file = (i) => String(i + 1).padStart(2, "0") + "-" + list[i][0];
             await segment(key, a, z);
       } else {
         await segment(name + "-problem", 54, 150);
-        await segment(name + "-answer", 174, 312);
+        await segment(
+          name + "-answer",
+          174,
+          row[0] === "shift-left" ? Math.round(shiftLeft.steps.at(-1).end * 30) : 312,
+        );
         const parts = ["intro", name + "-problem", "panic", name + "-answer", "relief", row[3] ? "future" : "end"];
         fs.writeFileSync(path.join(temp, name + ".txt"), parts.map((s) => "file '" + s + ".mp4'").join("\n"));
         execFileSync(

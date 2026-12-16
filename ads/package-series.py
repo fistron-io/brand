@@ -34,6 +34,18 @@ def catalogue():
             video=f"films/{name}.mp4", poster=f"films/{name}.jpg",
             master=f"{number:02}-{key}.mp4",
         )
+    shift = json.loads((ADS / "shift-left.json").read_text())
+    steps = shift["steps"]
+    if not steps or abs(steps[-1]["end"] + 10.6 - shift["duration"]) > .001:
+        raise ValueError("Shift-left must include the engineer and the full signature")
+    for i, step in enumerate(steps):
+        if step["start"] >= step["end"] or (i and steps[i - 1]["end"] != step["start"]):
+            raise ValueError("Shift-left steps must be ordered and contiguous")
+        if not step["href"].startswith(("https://fistron.io/", "https://docs.fistron.io/")):
+            raise ValueError("Missing Fistron link")
+    if "shift-left" not in groups[shift["audience"]]["films"]:
+        raise ValueError("Shift-left audience must match the playlist")
+    films["shift-left"].update(shift)
     ordered = [key for group in groups.values() for key in group["films"]]
     if sorted(ordered) != sorted(row[0] for row in series) or len(set(ordered)) != len(series):
         raise ValueError("Each film must occur exactly once across all audiences")
@@ -58,12 +70,22 @@ def player(groups):
     return page.replace("FILM_GROUPS", json.dumps(groups).replace("<", r"\u003c"))
 
 
-def encode(master, movie, poster):
+def shift_page(out, film):
+    groups = {"engineering": {"name": "Engineering", "films": [film]}}
+    snippet = [f"- id: {film['id']}", f"  solution: {film['solution']}", f"  audience: {film['audience']}"]
+    for field in ("label", "shows"):
+        snippet.append(f"  {field}: {json.dumps(film[field], ensure_ascii=False)}")
+    (out / "shift-left.yaml").write_text("\n".join(snippet) + "\n")
+    (out / "shift-left.html").write_text(player(groups))
+    (out / "shift-left.json").write_text(json.dumps(film, indent=2, ensure_ascii=False) + "\n")
+
+
+def encode(master, movie, poster, poster_frame=296):
     subprocess.run([
         "ffmpeg", "-v", "error", "-y", "-i", master, "-an", "-map_metadata", "-1",
         "-vf", "scale=1280:720:flags=lanczos", "-c:v", "libx264", "-pix_fmt", "yuv420p",
         "-preset", "veryfast", "-crf", "24", "-movflags", "+faststart", movie,
-        "-vf", r"select=eq(n\,296),scale=1280:720:flags=lanczos",
+        "-vf", rf"select=eq(n\,{poster_frame}),scale=1280:720:flags=lanczos",
         "-frames:v", "1", "-q:v", "3", poster,
     ], check=True)
 
@@ -97,7 +119,10 @@ def main():
     else:
         selected = films.values()
     for film in selected:
-        encode(args.masters / film["master"], out / film["video"], out / film["poster"])
+        frame = round(film["posterTime"] * 30) if "posterTime" in film else 296
+        encode(args.masters / film["master"], out / film["video"], out / film["poster"], frame)
+        if film["id"] == "shift-left":
+            shift_page(out, film)
     (out / "audiences.json").write_text(json.dumps(groups, indent=2) + "\n")
     if not args.render:
         package(out, groups)
@@ -109,6 +134,9 @@ def package(out, groups):
             for film in group["films"]:
                 for key in ("video", "poster"):
                     bundle.write(out / film[key], film[key])
+        bundle.write(out / "shift-left.json", "shift-left.json")
+        bundle.write(out / "shift-left.yaml", "shift-left.yaml")
+        bundle.write(out / "shift-left.html", "shift-left.html")
         bundle.writestr("index.html", player(groups))
         bundle.writestr("audiences.json", json.dumps(groups, indent=2) + "\n")
         bundle.write(ROOT / "LICENSE.md", "LICENSE.md")

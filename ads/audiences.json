@@ -2,6 +2,7 @@
   "engineering": {
     "name": "Engineering",
     "films": [
+      "shift-left",
       "code-review",
       "documentation-from-code",
       "code-review-rules",

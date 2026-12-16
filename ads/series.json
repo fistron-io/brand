@@ -24,5 +24,6 @@
   ["release-validation-report", "Autonomous Release Reporting", "newspaper"],
   ["expand-and-grow", "Engineering Capacity Growth", "grow"],
   ["code-review", "Code Review", "redpen"],
-  ["documentation-from-code", "Documentation from Code", "working"]
+  ["documentation-from-code", "Documentation from Code", "working"],
+  ["shift-left", "Shift-left", "conductor"]
 ]

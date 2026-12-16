@@ -180,3 +180,29 @@ python3 ads/package-series.py --masters ads/out/series --out ads/out/web
 
 The archive contains silent H.264 films at 1280 × 720, posters, the expanded
 manifest, the player and the licence. Keep the rendered files in the release.
+
+### Shift-left
+
+Shift-left is easy to say, hard to do – this is how
+
+The Engineering film follows a cart change from review to installation.
+Its five chapters start at 7.4 s and run for three seconds each. The engineer
+and the complete platform signature return at 22.4 s. The film lasts 33 s.
+
+```sh
+python3 ads/package-series.py --render shift-left --out ads/out/shift-left
+```
+
+Open `shift-left.html` in the output folder or unpack the
+`fistron-shift-left` artifact from the Review solution films workflow.
+Copy `films/shift-left.mp4` and `films/shift-left.jpg` into `public/films/`.
+Use `shift-left.yaml` for the item in `src/content/en/films.yaml`.
+Use the numbers to seek and the labels to open the corresponding feature.
+The links live in the player and in `shift-left.json` alongside the MP4.
+For a website integration, keep the chapter links accessible when the
+video is paused or has ended. Highlight the step from `start` inclusive
+to `end` exclusive in seconds. Use `href` as the feature link.
+
+The fourth step carries the website's development status for PR installation.
+The last step proposes a review rule for human consideration. The current
+status of each underlying solution belongs to the website catalogue.

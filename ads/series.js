@@ -4,14 +4,16 @@ const legacy = ["flaky", "cause", "migration", "aicode", "audit", "tokens", "slo
 const measure = document.createElement("canvas").getContext("2d");
 const wrapSVG = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">${body}</svg>`;
 function seriesFrame(f, [id, title, pose, status, showStatus = true]) {
+  const shift = id === "shift-left";
+  if (shift && f >= shiftLeft.steps.at(-1).end * 30) return pilotFrame((f - (shiftLeft.duration - 21) * 30) / 30);
   const seconds = f / 30;
-  if (f < 54 || (f >= 150 && f < 174) || f >= 312 || pose === "slowci") {
+  if (f < 54 || (f >= 150 && f < 174) || (!shift && f >= 312) || pose === "slowci") {
     let svg = pilotFrame(seconds);
     if (status && f >= 387)
       svg = svg.replace("Start your pilot", "Explore solutions").replace("fistron.io<", "fistron.io/solutions/<");
     return svg;
   }
-  const t = f < 150 ? seconds - 1.8 : 4 + ((seconds - 5.8) * 3.7) / 4.6;
+  const t = f < 150 ? seconds - 1.8 : 4 + (seconds - 5.8) * (shift ? 1 : 3.7 / 4.6);
   fid = 0;
   let body = legacy.includes(pose) ? shortFrame(t + 1.8) : wrapSVG(story(id, pose, t) + BUG);
   let overlay = "";
@@ -95,8 +97,160 @@ function story(id, pose, t) {
     dot(960, 558, 880, ink) +
     dot(960, 558, 676, "#161f42") +
     dot(960, 558, 473, "#1e2b55");
-  if (answer) b += at(-430 + 829 * e(0, 0.52), 478 + bob, crow(pose, -350, -324, 700));
+  if (answer && id !== "shift-left") b += at(-430 + 829 * e(0, 0.52), 478 + bob, crow(pose, -350, -324, 700));
   switch (id) {
+    case "shift-left": {
+      // The cart crosses the merge line before anyone checks it. Rewind the gate.
+      const clockTime = answer ? 5.8 + u : 1.8 + u;
+      if (clockTime < shiftLeft.steps[0].start - 1e-6) {
+        const rewind = answer ? e(0.06, 1.16) : 0;
+        const travel = answer ? 1 - rewind : k(0.1, 2.14);
+        const impact = answer ? 0 : k(2.12, 2.38);
+        const x = 332 + 1160 * travel;
+        b += text(answer ? "This is how." : "Shift-left is easy to say,", 960, 202, 99, white);
+        if (!answer) b += pop(1.34, 960, 311, text("hard to do.", 0, 0, 103, gold));
+        const belt = 675;
+        b += box(960, belt, 1530, 86, blue, 43);
+        b += repeat(17, (i) =>
+          at(248 + 89 * i, belt, dot(0, 0, 31, ink) + path("M-18 0H18", blue, 9), 1, travel * 1440),
+        );
+        for (const [i, name] of ["PR", "Merge", "Release"].entries()) {
+          const dx = 332 + 580 * i;
+          b += text(name, dx, 809, 68, i === 0 && answer ? mint : i === 2 && !answer ? gold : grey);
+        }
+        // A duck in a delivery cart and a painfully late inspection.
+        const gate = 1606 - 1110 * rewind;
+        b += path("M" + gate + " 622 v-336 h-203 v336", answer ? mint : grey, 18);
+        b += at(gate - 102, 286, card("Check", 258, 91, answer ? C.leaf : blue, 56));
+        b += at(
+          x,
+          606,
+          at(0, -75, box(0, 0, 245, 122, "#d79e58", 13) + box(0, 0, 47, 121, "#f7dca5", 4)) +
+            repeat(2, (i) => dot(-80 + i * 160, 0, 26, ink) + dot(-80 + i * 160, 0, 13, grey)),
+          1,
+          -5 * impact,
+        );
+        b += bird(
+          x - 17 - 189 * impact,
+          476 - 100 * jump(2.1, 2.5) + 100 * impact,
+          1.79,
+          -30 * impact + Math.sin(17 * u) * 3,
+          answer,
+        );
+        if (!answer) b += pop(2.1, 1608, 520, badge(false, 1.72), 1, -7);
+        else {
+          b += at(980, 464, path("M-215 0 H215 M-145 -68 L-215 0 L-145 68", gold, 27), 1, 0, e(0.56, 0.88));
+          b += pop(0.92, 573, 524, badge(true, 1.25));
+        }
+        break;
+      }
+      const step = shiftLeft.steps.findLastIndex((s) => clockTime >= s.start - 1e-6);
+      const info = shiftLeft.steps[step],
+        t = clockTime - info.start;
+      const p = (a, z) => eo(seg(t, a, z)),
+        hop = (a, z) => back(seg(t, a, z));
+      const poseName = ["redpen", "investigating", "working", "chef", "teacher"][step];
+      b += at(377, 508 + bob, crow(poseName, -336, -311, 672), 0.95 + 0.05 * hop(0, 0.35), -3 * (1 - p(0, 0.39)));
+      const cx = 1260;
+      // A five-stop progress rail. All feature names stay in the same place.
+      b += path("M938 116 H1582", blue, 9);
+      if (step) b += path("M938 116 H" + (938 + 161 * step), mint, 9);
+      for (let j = 0; j < 5; j++)
+        b += at(
+          938 + 161 * j,
+          116,
+          dot(0, 0, 39, j < step ? C.leaf : j === step ? gold : blue) +
+            (j < step
+              ? path("M-16 0 l11 11 22 -24", white, 8)
+              : text(String(j + 1), 0, 16, 46, j === step ? ink : white)),
+        );
+      b += text(info.title, cx, 278, 86);
+      const appear = (a, x, y, body) => at(x, y, body, hop(a, a + 0.35));
+      const codeLine = (s, y, c = white, z = 71) => text(s, cx, y, z, c, true);
+      if (step === 0) {
+        b += at(cx, 563, screen("", 1030, 438));
+        b += text("PR", cx, 397, 47, white, true);
+        b += codeLine("getCart()", 518, red, 83);
+        b += path("M1026 491 h" + 464 * p(0.36, 0.75), C.red, 13);
+        b += at(cx, 657, text("get_cart()", 0, 0, 83, mint, true), 1, 0, p(0.79, 1.36));
+        b += appear(1.4, 1652, 626, badge(true, 1.05));
+        b += bird(835, 774 - 34 * Math.abs(Math.sin(t * 5)), 1.57, 5 * Math.sin(t * 6));
+      } else if (step === 1) {
+        // The cart change lights up its own checks. Other tests stay in the suite.
+        b += at(938, 565, card("cart.py", 392, 167, blue, 77));
+        b += path("M1136 563 H1325", gold, 11);
+        b += at(1240, 565, arrow, 0.81);
+        ["Login", "Cart", "Search"].forEach((label, i) => {
+          const lit = i === 1,
+            y = 389 + 176 * i;
+          b += at(
+            1539,
+            y,
+            box(0, 0, 423, 144, lit ? "#194837" : ink, 25, lit ? mint : blue, 6) +
+              text(label, lit ? -44 : 0, 26, 71, lit ? white : grey),
+            lit ? 1 + 0.055 * Math.sin(Math.PI * seg(t, 0.32, 1.06)) : 1,
+          );
+        });
+        b += bird(
+          1145 + 91 * p(0.24, 0.89),
+          553 - 88 * Math.sin(Math.PI * seg(t, 0.24, 0.89)),
+          1.41,
+          12 * Math.sin(10 * t),
+        );
+        b += appear(1.12, 1654, 565, badge(true, 0.8));
+      } else if (step === 2) {
+        b += at(cx, 566, screen("", 1022, 440));
+        b += text("tests/", cx, 397, 47, white, true);
+        b += codeLine("test_login.py", 518, grey);
+        b += codeLine("test_search.py", 612, grey);
+        const proposed = "test_cart.py",
+          n = Math.floor(seg(t, 0.34, 1.6) * proposed.length);
+        b += codeLine(proposed.slice(0, n), 708, mint);
+        b += appear(1.65, 1656, 682, card("Draft", 193, 81, blue, 50));
+        b += appear(1.4, 873, 690, text("+", 0, 25, 92, mint, true));
+      } else if (step === 3) {
+        b += at(1525, 560, screen("", 528, 393) + text("Install", 0, -115, 50));
+        b += box(1525, 785, 264, 30, grey, 15) + box(1525, 760, 57, 51, grey, 8);
+        const m = p(0.33, 1.42),
+          done = p(1.46, 1.98);
+        b += at(
+          936 + 588 * m,
+          589 - 166 * Math.sin(Math.PI * m),
+          parcel + box(0, 42, 158, 87, white, 8) + text("PR", 0, 64, 65, ink, true),
+          (0.96 - 0.4 * m) * (1 - done),
+          -10 * Math.sin(Math.PI * m),
+        );
+        b += at(1515, 674, duck(0, 0, 2.43, true), hop(1.49, 1.95));
+        b += appear(1.95, 1720, 688, badge(true, 0.95));
+        b += at(963, 780, box(0, 0, 416, 84, gold, 42) + text(info.status, 0, 18, 54, ink));
+      } else {
+        // Repeated reviewer feedback becomes a proposal, never an automatic policy.
+        const fold = p(0.85, 1.63);
+        for (let i = 0; i < 3; i++) {
+          b += at(
+            cx + (i - 1) * 65 * (1 - fold),
+            402 + i * 148 + (1 - i) * 148 * fold,
+            box(0, 0, 845, 122, blue, 32) +
+              path("M-370 55 v24 l41 -24", blue, 5, blue) +
+              text("Use snake_case", 0, 23, 66, white, true),
+            hop(i * 0.24, i * 0.24 + 0.32),
+            0,
+            1 - p(1.15, 1.55),
+          );
+        }
+        b += appear(
+          1.35,
+          cx,
+          561,
+          box(0, 0, 991, 355, white, 34) +
+            text("Proposed rule", 0, -59, 65, ink) +
+            box(0, -12, 816, 5, "#c1cde3", 3) +
+            text("Use snake_case", 0, 100, 81, ink, true),
+        );
+        b += appear(1.88, 1663, 426, duck(0, 0, 1.72, true));
+      }
+      break;
+    }
     case "code-review": {
       // Google Engineering Practices: is there a simpler way to write this?
       if (!answer) {

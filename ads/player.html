@@ -444,6 +444,113 @@
           margin-left: 0;
         }
       }
+
+      #chapters {
+        margin-top: 21px;
+      }
+      #chapters h2 {
+        margin: 0 0 16px;
+      }
+      .chapter {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 13px 2px;
+        border-top: 1px solid var(--line);
+      }
+      .chapter a {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        line-height: 1.28;
+        font-weight: 600;
+      }
+      .chapter a::after {
+        content: "";
+        flex: none;
+        width: 10px;
+        height: 10px;
+        margin-right: 5px;
+        border-top: 2px solid currentColor;
+        border-right: 2px solid currentColor;
+        background: linear-gradient(135deg, transparent 43%, currentColor 44% 56%, transparent 57%);
+        color: var(--muted);
+      }
+      .chapter a:hover,
+      .chapter a:hover::after {
+        color: var(--bright);
+      }
+      .chapter button {
+        flex: none;
+        display: grid;
+        place-items: center;
+        gap: 3px;
+        color: var(--muted);
+        font-size: 12px;
+        min-width: 42px;
+      }
+      .chapter b {
+        display: grid;
+        place-items: center;
+        background: var(--card);
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+      }
+      .chapter[aria-current="true"] b,
+      .chapter button:hover b {
+        color: #12182b;
+        background: var(--bright);
+      }
+      .chapter[aria-current="true"] a {
+        color: var(--bright);
+      }
+      .chapter small {
+        display: block;
+        color: var(--bright);
+        font-size: 12px;
+        margin-top: 3px;
+      }
+      .solo #chapters {
+        margin: 0;
+      }
+      .solo #chapters h2 {
+        font-size: clamp(23px, 2.1vw, 34px);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin-bottom: 20px;
+      }
+      .solo header {
+        height: 72px;
+        padding: 0;
+        flex-wrap: nowrap;
+      }
+      .solo header nav {
+        display: none;
+      }
+      .solo .stage {
+        grid-template-columns: minmax(0, 1fr) clamp(315px, 28vw, 440px);
+      }
+      @media (max-width: 950px) {
+        .solo .stage {
+          grid-template-columns: 1fr;
+        }
+        .solo #chapters h2 {
+          margin-bottom: 14px;
+        }
+        .solo aside {
+          grid-row: 2;
+        }
+        .solo footer {
+          grid-row: 3;
+        }
+        .solo header {
+          height: 60px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -459,7 +566,7 @@
               class="pill"
               id="start"
             >
-              <svg viewBox="0 0 24 24"><path d="M5 3v18l15-9z" /></svg>Play<span class="wide">21 s</span>
+              <svg viewBox="0 0 24 24"><path d="M5 3v18l15-9z" /></svg>Play<span class="wide" id="runtime"></span>
             </button>
           </div>
           <div class="line">
@@ -484,6 +591,7 @@
               ><span>MP4 · 720p</span></a
             >
           </div>
+          <div id="chapters" hidden></div>
         </section>
         <aside>
           <div class="line">
@@ -513,6 +621,63 @@
         index = 0,
         films = [];
       const pretty = (n) => String(n).padStart(2, "0");
+      const solo = tabs.length === 1 && groups[tabs[0]].films.length === 1;
+      const chapters = $("#chapters");
+      if (solo) {
+        document.body.classList.add("solo");
+        $("aside").replaceChildren(chapters);
+        for (const id of ["#prev", "#next", "#pos", "footer"]) $(id).hidden = true;
+        const label = document.createElement("small");
+        label.textContent = groups[tabs[0]].name;
+        $("header").append(label);
+        document.title = "Fistron · " + groups[tabs[0]].films[0].title;
+      }
+      function highlight() {
+        const steps = films[index]?.steps;
+        if (!steps) return;
+        steps.forEach((s, j) =>
+          chapters.children[j + 1].setAttribute("aria-current", v.currentTime >= s.start && v.currentTime < s.end),
+        );
+      }
+      function showChapters(f) {
+        chapters.replaceChildren();
+        chapters.hidden = !f.steps;
+        if (!f.steps) return;
+        const h = document.createElement("h2");
+        h.textContent = f.description;
+        chapters.append(h);
+        f.steps.forEach((s, j) => {
+          const row = document.createElement("div");
+          row.className = "chapter";
+          const button = document.createElement("button");
+          button.setAttribute("aria-label", "Play step " + (j + 1) + ": " + s.title);
+          button.title = "Play this step";
+          const num = document.createElement("b");
+          num.textContent = j + 1;
+          button.append(num, "0:" + pretty(Math.floor(s.start)));
+          button.onclick = () => {
+            v.currentTime = s.start;
+            run();
+            if (innerWidth <= 950) $("#frame").scrollIntoView({ block: "start" });
+          };
+          const link = document.createElement("a");
+          link.href = s.href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.onclick = () => v.pause();
+          const label = document.createElement("span");
+          label.textContent = s.label;
+          if (s.status) {
+            const tag = document.createElement("small");
+            tag.textContent = s.status;
+            label.append(tag);
+          }
+          link.append(label);
+          row.append(button, link);
+          chapters.append(row);
+        });
+      }
+      v.ontimeupdate = highlight;
       function choose(i, play = false) {
         if (i < 0 || i >= films.length) return;
         index = i;
@@ -520,6 +685,8 @@
         v.pause();
         v.controls = true;
         v.src = f.video;
+        $("#runtime").textContent = (f.duration || 21) + " s";
+        showChapters(f);
         v.setAttribute("aria-label", f.title);
         cover.src = v.poster = f.poster;
         cover.hidden = start.hidden = false;
@@ -530,6 +697,7 @@
         $("#prev").disabled = i === 0;
         $("#next").disabled = i === films.length - 1;
         Array.from(list.children).forEach((el, j) => el.setAttribute("aria-current", i === j));
+        if (solo) return;
         const el = list.children[i],
           a = el.getBoundingClientRect(),
           b = list.getBoundingClientRect();
@@ -549,7 +717,11 @@
         group = key;
         films = groups[key].films;
         document.querySelectorAll("nav button").forEach((b, j) => b.setAttribute("aria-pressed", tabs[j] === key));
-        const secs = films.length * 21;
+        if (solo) {
+          choose(0);
+          return;
+        }
+        const secs = films.reduce((sum, f) => sum + (f.duration || 21), 0);
         $("#count").textContent =
           films.length + " films · " + Math.floor(secs / 60) + " min " + pretty(secs % 60) + " s";
         list.replaceChildren();
@@ -562,7 +734,8 @@
           const title = document.createElement("span");
           title.textContent = f.title;
           const sub = document.createElement("small");
-          sub.textContent = pretty(i + 1) + "  ·  0:21" + (f.badge ? "  ·  " + f.badge : "");
+          sub.textContent =
+            pretty(i + 1) + "  ·  0:" + pretty(f.duration || 21) + (f.badge ? "  ·  " + f.badge : "");
           title.append(sub);
           b.append(img, title);
           b.onclick = () => {
@@ -608,7 +781,7 @@
       $("#freeze").onclick = () => {
         v.pause();
         v.controls = false;
-        v.currentTime = 9.95;
+        v.currentTime = films[index].posterTime || 9.95;
         cover.hidden = start.hidden = true;
       };
       document.addEventListener("keydown", (e) => {
