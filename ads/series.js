@@ -103,7 +103,8 @@ function story(id, pose, t) {
       // The cart crosses the merge line before anyone checks it. Rewind the gate.
       const clockTime = answer ? 5.8 + u : 1.8 + u;
       if (clockTime < shiftLeft.steps[0].start - 1e-6) {
-        const rewind = answer ? e(0.06, 1.16) : 0;
+        // Give the line a beat before rewinding. Hold still once the gate lands.
+        const rewind = answer ? e(0.4, 1.62) : 0;
         const travel = answer ? 1 - rewind : k(0.1, 2.14);
         const impact = answer ? 0 : k(2.12, 2.38);
         const x = 332 + 1160 * travel;
@@ -132,15 +133,15 @@ function story(id, pose, t) {
         );
         b += bird(
           x - 17 - 189 * impact,
-          476 - 100 * jump(2.1, 2.5) + 100 * impact,
+          answer ? 476 : 476 - 100 * jump(2.1, 2.5) + 100 * impact,
           1.79,
-          -30 * impact + Math.sin(17 * u) * 3,
+          -30 * impact + Math.sin(17 * u) * 3 * (answer ? 1 - rewind : 1),
           answer,
         );
         if (!answer) b += pop(2.1, 1608, 520, badge(false, 1.72), 1, -7);
         else {
-          b += at(980, 464, path("M-215 0 H215 M-145 -68 L-215 0 L-145 68", gold, 27), 1, 0, e(0.56, 0.88));
-          b += pop(0.92, 573, 524, badge(true, 1.25));
+          b += at(980, 464, path("M-215 0 H215 M-145 -68 L-215 0 L-145 68", gold, 27), 1, 0, e(0.83, 1.19));
+          b += pop(1.38, 573, 524, badge(true, 1.25));
         }
         break;
       }

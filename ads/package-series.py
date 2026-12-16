@@ -82,12 +82,13 @@ def shift_page(out, film):
     (out / "shift-left.json").write_text(json.dumps(film, indent=2, ensure_ascii=False) + "\n")
 
 
-# Source frames and output frames at 30 fps. Keep the 33 s presentation
+# Source frames and output frames at 30 fps. Keep the 35 s presentation
 # master intact and give the website the same 21 s slot as the other films.
 def web_cut():
-    cuts = [(0, 54, 27), (54, 150, 78), (150, 174, 12), (174, 222, 33)]
-    cuts += [(n, n + 90, 54) for n in range(222, 672, 90)]
-    cuts += [(672, 747, 30), (747, 990, 180)]
+    # "This is how." runs from 3.5 to 6.5 s. Preserve all five chapter lengths.
+    cuts = [(0, 54, 21), (54, 150, 72), (150, 174, 12), (174, 282, 90)]
+    cuts += [(n, n + 90, 54) for n in range(282, 732, 90)]
+    cuts += [(732, 807, 24), (807, 1050, 141)]
     # Select evenly within each scene so chapter boundaries stay frame-exact.
     if sum(count for _, _, count in cuts) != 630:
         raise ValueError("Expected 21 seconds at 30 fps")
@@ -102,9 +103,9 @@ def web_cut():
 
 def web_metadata(film):
     web = copy.deepcopy(film)
-    web.update(duration=21, posterTime=6.5)
+    web.update(duration=21, posterTime=8.0)
     for i, step in enumerate(web["steps"]):
-        step.update(start=round(5 + i * 1.8, 1), end=round(5 + (i + 1) * 1.8, 1))
+        step.update(start=round(6.5 + i * 1.8, 1), end=round(6.5 + (i + 1) * 1.8, 1))
     return web
 
 
