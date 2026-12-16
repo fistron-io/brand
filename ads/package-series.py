@@ -73,16 +73,34 @@ def main():
     parser.add_argument("--masters", type=Path, default=ADS / "out/series")
     parser.add_argument("--out", type=Path, default=ADS / "out/web")
     parser.add_argument("--check", action="store_true", help="Validate the playlists only")
+    parser.add_argument("--render", nargs="+", metavar="FILM_ID",
+                        help="Render selected films and export their web pairs and the full manifest")
     args = parser.parse_args()
     groups = catalogue()
     if args.check:
         return
     out = args.out
     (out / "films").mkdir(parents=True, exist_ok=True)
-    for group in groups.values():
-        for film in group["films"]:
-            encode(args.masters / film["master"], out / film["video"], out / film["poster"])
-    package(out, groups)
+    films = {f["id"]: f for group in groups.values() for f in group["films"]}
+    if args.render:
+        import os
+        import tempfile
+
+        missing = set(args.render) - films.keys()
+        if missing:
+            parser.error(f"Unknown films: {sorted(missing)}")
+        selected = [films[key] for key in dict.fromkeys(args.render)]
+        numbers = ",".join(str(int(f["master"].split("-")[0])) for f in selected)
+        with tempfile.TemporaryDirectory() as temp:
+            env = dict(os.environ, ONLY=numbers, PARTS=temp, REUSE="")
+            subprocess.run(["node", ADS / "series-render.js", args.masters], check=True, env=env)
+    else:
+        selected = films.values()
+    for film in selected:
+        encode(args.masters / film["master"], out / film["video"], out / film["poster"])
+    (out / "audiences.json").write_text(json.dumps(groups, indent=2) + "\n")
+    if not args.render:
+        package(out, groups)
 
 
 def package(out, groups):

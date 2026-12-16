@@ -136,8 +136,18 @@ the engineer's relief at 10.4 s and the platform signature at 12.9 s.
 
 ### Website and presentations
 
-Use the [solution films release](https://github.com/fistron-io/brand/releases/tag/ads-2026-12-16).
-Unpack `fistron-films-web.zip` and open `index.html`. The Engineering and
+To produce the review and documentation films from the repository root
+after the [rendering setup](#rendering), run the following command.
+
+```sh
+python3 ads/package-series.py --render code-review documentation-from-code
+```
+
+Take the MP4 and JPEG pairs from `ads/out/web/films/` and the full playlist
+manifest from `ads/out/web/audiences.json`. This selection skips all other
+renders. The full build below also writes `fistron-films-web.zip`.
+
+Unpack the full archive and open `index.html`. The Engineering and
 Management & Organization playlists follow [audiences.json](audiences.json).
 The player stops after each film by default. **Show feature** pauses on the
 example for a live demo. The archive works offline.

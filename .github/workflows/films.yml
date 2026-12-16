@@ -1,0 +1,33 @@
+name: Review solution films
+
+on:
+  pull_request:
+    paths:
+      - 'ads/**'
+      - '.github/workflows/films.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-color-emoji
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+      - name: Validate playlists and render the two web examples
+        run: python3 ads/package-series.py --render code-review documentation-from-code
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fistron-web-review-and-docs
+          path: ads/out/web/
+          if-no-files-found: error
