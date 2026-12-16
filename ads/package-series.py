@@ -1,8 +1,10 @@
 """Build the website assets and the local presentation from the same films."""
 import argparse
+import copy
 import base64
 import json
 import subprocess
+import tempfile
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -80,12 +82,54 @@ def shift_page(out, film):
     (out / "shift-left.json").write_text(json.dumps(film, indent=2, ensure_ascii=False) + "\n")
 
 
-def encode(master, movie, poster, poster_frame=296):
+# Source frames and output frames at 30 fps. Keep the 33 s presentation
+# master intact and give the website the same 21 s slot as the other films.
+def web_cut():
+    cuts = [(0, 54, 27), (54, 150, 78), (150, 174, 12), (174, 222, 33)]
+    cuts += [(n, n + 90, 54) for n in range(222, 672, 90)]
+    cuts += [(672, 747, 30), (747, 990, 180)]
+    # Select evenly within each scene so chapter boundaries stay frame-exact.
+    if sum(count for _, _, count in cuts) != 630:
+        raise ValueError("Expected 21 seconds at 30 fps")
+    conditions = []
+    for start, stop, count in cuts:
+        pos = f"(n-{start})"
+        rate = f"*{count}/{stop-start}"
+        tick = f"ceil(({pos}+1){rate})-ceil({pos}{rate})"
+        conditions.append(f"between(n,{start},{stop-1})*({tick})")
+    return "select='" + "+".join(conditions) + "',settb=1/30,setpts=N,"
+
+
+def web_metadata(film):
+    web = copy.deepcopy(film)
+    web.update(duration=21, posterTime=6.5)
+    for i, step in enumerate(web["steps"]):
+        step.update(start=round(5 + i * 1.8, 1), end=round(5 + (i + 1) * 1.8, 1))
+    return web
+
+
+def export_shift(master, out, film):
+    extended = out / "extended"
+    (extended / "films").mkdir(parents=True, exist_ok=True)
+    encode(master, extended / film["video"], extended / film["poster"], round(film["posterTime"] * 30))
+    shift_page(extended, film)
+    web = web_metadata(film)
+    # A final stream copy preserves the last sample's duration on FFmpeg 7.
+    with tempfile.TemporaryDirectory() as temp:
+        movie = Path(temp) / "short.mp4"
+        encode(master, movie, out / web["poster"], round(web["posterTime"] * 30), web_cut())
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", movie, "-c", "copy",
+                        "-movflags", "+faststart", out / web["video"]], check=True)
+    shift_page(out, web)
+    film.update(web)
+
+
+def encode(master, movie, poster, poster_frame=296, edit=""):
     subprocess.run([
         "ffmpeg", "-v", "error", "-y", "-i", master, "-an", "-map_metadata", "-1",
-        "-vf", "scale=1280:720:flags=lanczos", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+        "-vf", edit + "scale=1280:720:flags=lanczos", "-c:v", "libx264", "-pix_fmt", "yuv420p",
         "-preset", "veryfast", "-crf", "24", "-movflags", "+faststart", movie,
-        "-vf", rf"select=eq(n\,{poster_frame}),scale=1280:720:flags=lanczos",
+        "-vf", edit + rf"select=eq(n\,{poster_frame}),scale=1280:720:flags=lanczos",
         "-frames:v", "1", "-q:v", "3", poster,
     ], check=True)
 
@@ -106,7 +150,6 @@ def main():
     films = {f["id"]: f for group in groups.values() for f in group["films"]}
     if args.render:
         import os
-        import tempfile
 
         missing = set(args.render) - films.keys()
         if missing:
@@ -119,10 +162,10 @@ def main():
     else:
         selected = films.values()
     for film in selected:
-        frame = round(film["posterTime"] * 30) if "posterTime" in film else 296
-        encode(args.masters / film["master"], out / film["video"], out / film["poster"], frame)
         if film["id"] == "shift-left":
-            shift_page(out, film)
+            export_shift(args.masters / film["master"], out, film)
+        else:
+            encode(args.masters / film["master"], out / film["video"], out / film["poster"])
     (out / "audiences.json").write_text(json.dumps(groups, indent=2) + "\n")
     if not args.render:
         package(out, groups)

@@ -186,8 +186,10 @@ manifest, the player and the licence. Keep the rendered files in the release.
 Shift-left is easy to say, hard to do – this is how
 
 The Engineering film follows a cart change from review to installation.
-Its five chapters start at 7.4 s and run for three seconds each. The engineer
-and the complete platform signature return at 22.4 s. The film lasts 33 s.
+The 21-second website cut has five chapters of 1.8 s starting at 5 s.
+The 33-second presentation in the `extended/` folder holds each step for
+three seconds, starting at 7.4 s. Each cut has its own player and chapter
+timings. Use the JSON from the same directory as the player.
 
 ```sh
 python3 ads/package-series.py --render shift-left --out ads/out/shift-left
