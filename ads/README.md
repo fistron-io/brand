@@ -93,3 +93,80 @@ Chromium does not draw) and ffmpeg with libx264.
 `stage.html` shows one frame, `frame(t)`, at a time. `render.js` films each scene frame by
 frame and pipes it to ffmpeg, a file a scene, then joins them into one video in `ads/out/`,
 which git ignores; `--out <dir>` writes elsewhere.
+
+## Visual shorts
+
+Each 18-second short opens on a tired engineer. The problem appears at 1.8 s,
+panic sets in at 5 s and Fištrónek steps in at 5.8 s. The engineer smiles at
+9.5 s. The original Elevate animation begins at 12 s with longer holds on
+both lines of the tagline. The first four stories use the same examples as the ad. The others show
+log filtering for AI, signed audit evidence and a migration rehearsal.
+Use the ONLY environment variable to render a subset, for example
+`ONLY=tokens,audit,migration node ads/shorts-render.js ads/out`.
+
+After installing the dependencies above, run `node ads/shorts-render.js ads/out`.
+Set `CHROMIUM` to a system Chromium executable to use it instead of Playwright's
+bundled browser. Add `--proof` after the output directory for stills. The renderer
+serves the stage locally through Playwright request interception.
+
+## Fast Feedback Loop pilot
+
+Run `node ads/shorts-render.js ads/out --pilot` for the 21-second pilot.
+Add `--proof` to sample the scenes. The pilot shows one way to get a failure
+back to the engineer while the full suite runs. Its title names the feature.
+At 12.9 seconds the lockup and Assurance as a Platform (AaaP) rise together and stay visible as
+the original Elevate sequence and call to action appear.
+
+## Solutions series
+
+The series uses the approved pilot timeline. Each row of `series.json` holds
+the solution slug, film title, sketch or pose, and any pre-release status. A fifth value of `false` hides the status badge while retaining the solutions call to action.
+Check the rows against the [solutions catalogue](https://fistron.io/solutions/)
+before publishing. Pre-release films point to the solutions page.
+Keep them separate from films for available features on the site.
+
+Run `node ads/series-render.js ads/out/series` after the setup above. Add
+`--proof` for six stills per film. To render a selection, set `ONLY=1,5,20`
+using one-based positions. Set `PARTS` to store intermediate clips outside
+the output directory. Set `REUSE=1` only if the shared intro, reaction and
+ending clips are already present and unchanged. The renderer accepts
+`CHROMIUM` just like the shorts renderer. Each final movie is silent
+Full HD at 30 fps. The problem starts at 1.8 s, the feature at 5.8 s,
+the engineer's relief at 10.4 s and the platform signature at 12.9 s.
+
+### Website and presentations
+
+Use the [solution films release](https://github.com/fistron-io/brand/releases/tag/ads-2026-12-16).
+Unpack `fistron-films-web.zip` and open `index.html`. The Engineering and
+Management & Organization playlists follow [audiences.json](audiences.json).
+The player stops after each film by default. **Show feature** pauses on the
+example for a live demo. The archive works offline.
+
+For the site, read the expanded `audiences.json` in the archive. Each film
+has an `id`, a `solution` matching the website catalogue, and relative
+`video` and `poster` paths. Pick one film per solution and copy just its
+MP4 and JPEG to `public/films/`. Keep the site's capability status as the
+source of truth for previews. A hidden badge does not change availability.
+Preserve the existing featured order.
+
+| Film ID | Website solution | What the film shows |
+| --- | --- | --- |
+| `code-review` | `code-review-rules` | Fištrónek suggests returning a boolean directly instead of branching. The example follows [Google's guidance on complexity](https://google.github.io/eng-practices/review/reviewer/looking-for.html#complexity). |
+| `code-review-rules` | `code-review-rules` | The team's naming convention. Keep this alternative in the presentation. |
+| `documentation-from-code` | `documentation-from-code` | Code, tests and CI change. Fištrónek turns the CI retry setting into a README draft for review. |
+
+When using the complexity example, set the website film ID to `code-review`
+and keep the solution ID `code-review-rules`. Update the film descriptions
+with the selected examples. The documentation film shows two retries on
+failure.
+
+To check the playlists or rebuild the archive after rendering the series,
+run these commands from the repository root with Python 3 and ffmpeg installed.
+
+```sh
+python3 ads/package-series.py --check
+python3 ads/package-series.py --masters ads/out/series --out ads/out/web
+```
+
+The archive contains silent H.264 films at 1280 × 720, posters, the expanded
+manifest, the player and the licence. Keep the rendered files in the release.

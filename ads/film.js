@@ -190,12 +190,14 @@ function s1(t, o = {}) { // the room at night, the variant's problem on the moni
 function flyingCrow(x, y, w, flap) { // the crow of the chase pose, without Flaky
   return `<svg x="${x}" y="${y}" width="${w}" height="${w * 185 / 135}" viewBox="0 0 135 185" overflow="hidden"><g transform="translate(67 92) scale(1 ${1 - 0.12 * flap}) translate(-67 -92)"><image href="${POSE("chase")}" width="200" height="185"/></g></svg>`;
 }
-function s5(t) { // 3.2 s, in its progress 0..1: the end card, engineering becomes your
+function s5(t, platform = "", offset = 0) { // 3.2 s, in its progress 0..1: the end card, engineering becomes your
   const p = eo(seg(t, 0, 0.2)), q = eo(seg(t, 0.12, 0.3)), k = eo(seg(t, 0.4, 0.5)), h = back(seg(t, 0.52, 0.66)), r = eo(seg(t, 0.66, 0.84));
   const wob = Math.sin(t * 14) * 3 * seg(t, 0.66, 1);
   const T = (x, size, inner, op) => `<text x="${x}" y="560" font-family="IBM Plex Sans" font-size="${size}" font-weight="600" text-anchor="middle" letter-spacing="-2" fill="${C.leafL}" opacity="${op}">${inner}</text>`;
   return `<rect width="${W}" height="${H}" fill="${C.night}"/>
-  <image href="${LOGO}" x="${960 - 300}" y="${170 + (1 - p) * 30}" width="600" height="200" opacity="${p}" preserveAspectRatio="xMidYMid meet"/>
+  <g transform="translate(0 ${offset})">
+  <image href="${LOGO}" x="${960 - 300}" y="${(platform ? 94 : 170) + (1 - p) * 30}" width="600" height="200" opacity="${p}" preserveAspectRatio="xMidYMid meet"/>
+  ${platform}</g>
   ${T(960, 96, `Elevate <tspan dy="${-k * 50}" opacity="${1 - k}">engineering</tspan><tspan dy="${k * 50}"> potential.</tspan>`, q * (1 - seg(t, 0.44, 0.47)))}
   ${T(960, 110, `Elevate <tspan dy="${(1 - k) * 50}">your</tspan><tspan dy="${-(1 - k) * 50}" font-family="Noto Color Emoji" font-size="${100 * h}"> 🫵</tspan><tspan> potential.</tspan>`, seg(t, 0.44, 0.47))}
   <g opacity="${r}" transform="translate(960 760)"><rect x="-300" y="-58" width="600" height="116" rx="20" fill="${C.leaf}"/>${txt("Start your pilot", 0, 18, 52, { w: 600, anchor: "middle", fill: "#fff" })}</g>
