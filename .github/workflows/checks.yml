@@ -17,3 +17,5 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: The README
         run: python3 scripts/check_readme.py
+      - name: The engineering practices
+        run: python3 scripts/engineering_practices.py check
