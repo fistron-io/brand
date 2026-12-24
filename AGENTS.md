@@ -25,9 +25,10 @@ PNG icons need `rsvg-convert` (librsvg).
   keeps their names.
 - The README names only what exists, and nothing that ages (a date, a
   count).
-- The voice: English first, short concrete sentences, serious where it
-  matters, humour in the details. Never name a real customer, employer or
-  person as an example.
+- The voice: English first, short concrete sentences, exact where it
+  matters (claims, statuses, prices, compliance and legal are never a
+  joke), humour in the details, the films and Fištrónek's captions. Never
+  name a real customer, employer or person as an example.
 - Commits: one change each, subject `type(scope): what` in ASCII, no tool
   or assistant attribution. A change comes as a `git format-patch` file or
   a pull request; only the maintainer merges.

@@ -7,8 +7,8 @@ This repository is the single source of the Fistron brand: logo, wordmark, colou
 ## Voice
 
 - English first. Short, concrete sentences. Say what Fistron does and what evidence backs it.
-- Serious where it matters: the hero, claims, pricing, compliance. Never a joke in a headline.
-- Humour lives in the details: the mascot, 404 pages, empty states, easter eggs, QE self-irony (flaky tests, "green" pipelines).
+- Exact where it matters: claims, statuses, prices, compliance and legal are never a joke. The hero names the visitor's pain in plain words. A section headline may be dry if every word of it is literally true.
+- Humour lives in the details, the films and Fištrónek's captions: 404 pages, empty states, easter eggs, QE self-irony (flaky tests, "green" pipelines).
 - Don't name a founder's employer or its products as examples or customers. Use Uyuni or generic examples.
 - Not yet built? Say "In development", don't hide it.
 
