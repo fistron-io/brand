@@ -5,7 +5,7 @@
   ["pr-installation", "PR & MR Installation Testing", "chef", "In development"],
   ["platform-partners", "Embedded Platform Assurance", "cloud", "Planned"],
   ["manual-verification", "Manual Quality Verification", "clipboard"],
-  ["happy-path-story", "Happy Path Story", "teacher", "In development", false],
+  ["happy-path-story", "Happy Path Story", "teacher"],
   ["continuous-verification", "Distributed Continuous Verification", "remote"],
   ["migration-assurance", "Assurance of Migration", "migration"],
   ["ai-written-code", "AI Code Verification", "aicode"],
