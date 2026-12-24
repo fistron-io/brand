@@ -1,0 +1,197 @@
+{
+  "films": [
+    {
+      "id": "flaky",
+      "row": "quality-improvement",
+      "cold": "Passed on retry. Again.",
+      "punch": "Flaky gets a cage. You get your merge."
+    },
+    {
+      "id": "cause",
+      "row": "failed-build",
+      "cold": "Same error. Third build.",
+      "punch": "One commit did it. Fištrónek names it."
+    },
+    {
+      "id": "slowci",
+      "row": "fast-feedback-loop",
+      "cold": "47 minutes. Then red.",
+      "punch": "Bad news travels fast now."
+    },
+    {
+      "id": "aicode",
+      "row": "ai-written-code",
+      "cold": "+2,824 lines. Approved in seconds.",
+      "punch": "AI wrote it. You approved it. Fištrónek read it."
+    },
+    {
+      "id": "end-to-end",
+      "row": "end-to-end",
+      "cold": "Code: done. Tests: green. Proof: …",
+      "punch": "Mind the gap."
+    },
+    {
+      "id": "manual-verification",
+      "row": "manual-verification",
+      "cold": "Click. Click. Click.",
+      "punch": "Do it once. Keep the proof."
+    },
+    {
+      "id": "happy-path-story",
+      "row": "happy-path-story",
+      "cold": "Cart: yes. Order: yes.",
+      "punch": "The happy path forgot to pay."
+    },
+    {
+      "id": "continuous-verification",
+      "row": "continuous-verification",
+      "cold": "Works on my machine.",
+      "punch": "Now prove it on theirs."
+    },
+    {
+      "id": "migration-assurance",
+      "row": "migration-assurance",
+      "cold": "Three ducks left.",
+      "punch": "Two arrived. Rehearse before you move."
+    },
+    {
+      "id": "compliance",
+      "row": "compliance",
+      "cold": "The audit is coming.",
+      "punch": "Fištrónek brought receipts."
+    },
+    {
+      "id": "sovereignty",
+      "row": "sovereignty",
+      "cold": "Your logs are leaving the building.",
+      "punch": "Not past Fištrónek."
+    },
+    {
+      "id": "developer-assistant",
+      "row": "developer-assistant",
+      "cold": "Your assistant guessed.",
+      "punch": "Fištrónek read the log."
+    },
+    {
+      "id": "code-review",
+      "row": "code-review",
+      "cold": "if ready: return True else: return False",
+      "punch": "Just return it.",
+      "mono": true
+    },
+    {
+      "id": "code-review-rules",
+      "row": "code-review-rules",
+      "cold": "getUser. get_user. GET_USER.",
+      "punch": "One team. One name.",
+      "mono": true
+    },
+    {
+      "id": "become-a-developer",
+      "row": "become-a-developer",
+      "cold": "AI wrote it. What does it do?",
+      "punch": "Now you know. It’s still your code."
+    },
+    {
+      "id": "measurable-quality",
+      "row": "measurable-quality",
+      "cold": "Two dials. Zero meaning.",
+      "punch": "One baseline. Now we can talk."
+    },
+    {
+      "id": "fewer-tokens",
+      "row": "fewer-tokens",
+      "cold": "You pasted the whole log.",
+      "punch": "Fištrónek sent the one line that mattered."
+    },
+    {
+      "id": "agile-transformation",
+      "row": "agile-transformation",
+      "cold": "Sprint 42. Same circle.",
+      "punch": "A map beats a hamster wheel."
+    },
+    {
+      "id": "release-validation-report",
+      "row": "release-validation-report",
+      "cold": "“We tested it.”",
+      "punch": "Every claim, with its receipt."
+    },
+    {
+      "id": "expand-and-grow",
+      "row": "expand-and-grow",
+      "cold": "Same team. Bigger backlog.",
+      "punch": "Same team. More room to build."
+    },
+    {
+      "id": "documentation-from-code",
+      "row": "documentation-from-code",
+      "cold": "Code: changed. Tests: changed. README: TODO.",
+      "punch": "The README finally heard."
+    },
+    {
+      "id": "pr-installation",
+      "row": "pr-installation",
+      "cold": "CI passed. It won’t install.",
+      "punch": "Install it before your users try."
+    },
+    {
+      "id": "platform-partners",
+      "row": "platform-partners",
+      "cold": "Five tools. One duck.",
+      "punch": "Assurance, next to the Deploy button."
+    },
+    {
+      "id": "resilience",
+      "row": "resilience",
+      "cold": "The backup succeeded.",
+      "punch": "That was not the question."
+    },
+    {
+      "id": "supplier-acceptance",
+      "row": "supplier-acceptance",
+      "cold": "“Trust us, it’s tested.”",
+      "punch": "Fištrónek prefers attachments."
+    },
+    {
+      "id": "cyber-resilience-act",
+      "row": "cyber-resilience-act",
+      "cold": "The barrier wants paperwork.",
+      "punch": "Fištrónek has the folder."
+    }
+  ],
+  "roles": [
+    {
+      "id": "developer",
+      "file": "role-developer",
+      "kicker": "For developers",
+      "question": "Which change broke the build?",
+      "monday": "Who broke it? Not me.",
+      "punch": "Nobody had to guess."
+    },
+    {
+      "id": "quality-engineer",
+      "file": "role-quality-engineer",
+      "kicker": "For quality engineers",
+      "question": "Is this a regression or a flaky test?",
+      "monday": "Retry. Retry. Retry.",
+      "punch": "You are not a retry button."
+    },
+    {
+      "id": "platform-engineer",
+      "file": "role-platform-engineer",
+      "kicker": "For platform engineers",
+      "question": "Did the permission change reach production?",
+      "monday": "Merged. Still 403.",
+      "punch": "Merged is not deployed.",
+      "status": "In development"
+    },
+    {
+      "id": "manager",
+      "file": "role-manager",
+      "kicker": "For managers",
+      "question": "Where does the team lose time on a change?",
+      "monday": "All green. Everyone waits.",
+      "punch": "Green dashboards, slow team."
+    }
+  ]
+}

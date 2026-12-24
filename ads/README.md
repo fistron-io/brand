@@ -94,6 +94,43 @@ Chromium does not draw) and ffmpeg with libx264.
 frame and pipes it to ffmpeg, a file a scene, then joins them into one video in `ads/out/`,
 which git ignores; `--out <dir>` writes elsewhere.
 
+## The cut
+
+`cuts.js` retells each solution film in 12 seconds, and holds the hero's teaser and the
+role films. It draws no story again: a film's problem and its answer come from `series.js`
+and `shorts.js` as they are. Its texts are in `cuts.json`.
+
+| Time | A solution film |
+| --- | --- |
+| 0–3.8 s | The problem, across the whole frame, with its caption from the first frame. No face; the small logo comes at 1.5 s. |
+| 3.8–4.3 s | The tired face, a cut of half a second. |
+| 4.3–9 s | Fištrónek's answer. From 6.2 s the punchline, with the solution's name under it. |
+| 9–9.5 s | The happy face, a cut of half a second. |
+| 9.5–12 s | The end card: the lockup, "Assured, not assumed.", Start your pilot, fistron.io. A film of a solution that is not available yet says so in its corner and ends on Explore solutions. |
+
+`retry` is the teaser of the homepage's hero, a loop of ten seconds: failed, re-run, failed,
+re-run, passed; Flaky behind the checkbox; Fištrónek finds out why. Its last frames lead
+back to its first, so the loop has no seam; its still is the frame at five seconds.
+
+The role films (`role-developer`, `role-quality-engineer`, `role-platform-engineer`,
+`role-manager`) are 12 seconds each: the role's question (1.5 s), its Monday (4 s),
+Fištrónek's answer with the punchline (4 s) and the end card, "Elevate your 🫵 potential."
+
+A film of `cuts.json` names the film's file as fistron.io keeps it (`id`), its row of
+`series.json` (`row`), its caption (`cold`) and its punchline (`punch`). A caption says
+what its scene shows: a number or a name in it is the scene's own. Shift-left keeps its
+own film of five steps.
+
+```sh
+node ads/cuts-render.js ads/out/cuts            # every film, 1280x720, with its still
+ONLY=flaky,retry node ads/cuts-render.js ads/out/cuts
+node ads/cuts-render.js ads/out/cuts --proof    # stills of each scene instead
+SIZE=1920 node ads/cuts-render.js ads/out/masters
+```
+
+A frame is filmed once its pictures are decoded and painted. Look at every scene of a
+film that changed before it goes to the website.
+
 ## Visual shorts
 
 Each 18-second short opens on a tired engineer. The problem appears at 1.8 s,
