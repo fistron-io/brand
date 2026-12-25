@@ -31,10 +31,10 @@ const jobs = [
   ...cuts.films.map((cut) => {
     const row = rows.find((r) => r[0] === cut.row);
     if (!row) throw new Error(`cuts.json: no row ${cut.row} in series.json`);
-    return { file: cut.id, variant: row[2], fn: "cutFrame", args: [row, cut], frames: 615, still: 100, check: [2, 70, 125, 138, 170, 240, 330, 350, 365, 400, 520, 600] };
+    return { file: cut.id, variant: row[2], fn: "cutFrame", args: [row, cut], frames: 798, still: 214, check: [30, 80, 130, 214, 250, 300, 380, 470, 500, 540, 640, 790] };
   }),
   { file: "retry", variant: "flaky", fn: "retryFrame", args: [], frames: 585, still: 180, check: [0, 66, 125, 160, 220, 270, 300, 330, 400, 445, 480, 540] },
-  ...cuts.roles.map((role) => ({ file: role.file, variant: "flaky", fn: "roleFrame", args: [role, endRow(role)], frames: 669, still: 150, check: [30, 120, 200, 260, 320, 400, 440, 520, 600, 660] })),
+  ...cuts.roles.map((role) => ({ file: role.file, variant: "flaky", fn: "roleFrame", args: [role, endRow(role)], frames: 678, still: 160, check: [40, 130, 190, 260, 330, 420, 450, 540, 670] })),
 ].filter((job) => !only.length || only.includes(job.file));
 
 (async () => {

@@ -9,13 +9,16 @@
   const FPS = 30;
   // The series' ending starts at its frame 387 and lasts to its last, 629.
   const ENDING = { from: 387, frames: 243 };
-  // A solution film, in frames: the problem with its caption from the first frame, a face
-  // for half a second, the answer with its punchline, a face for half a second, the ending.
-  const CUT = { problem: 132, tired: 147, answer: 357, happy: 372, end: 372 + ENDING.frames };
+  // A solution film, in frames: its title under the logo; the tired face, the problem with
+  // its caption, the face in panic, the answer with its punchline and the relieved face,
+  // each face as long as the series shows it; then the series' ending.
+  const CUT = { title: 60, tired: 114, problem: 246, panic: 270, answer: 480, relief: 555, end: 555 + ENDING.frames };
   // how much slower than drawn an answer plays
   const SLOW = { film: 0.7, role: 0.5 };
+  // when an answer's punchline appears, in the scene's own seconds
+  const PUNCH = { film: 1.9, role: 2.05 };
   const TEASER = 585;
-  const ROLE = { question: 66, monday: 186, answer: 426, end: 426 + ENDING.frames };
+  const ROLE = { title: 75, monday: 195, answer: 435, end: 435 + ENDING.frames };
 
   const at = (x, y, b, s = 1, r = 0, a = 1) =>
     `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" opacity="${a}">${b}</g>`;
@@ -75,6 +78,24 @@
   }
   const statusBadge = (status) =>
     `<rect x="1480" y="35" rx="35" width="398" height="78" fill="${C.yellow}"/>${txt(status, 1679, 89, 44, { anchor: "middle", fill: C.night, w: 600 })}`;
+  // The title card, t in seconds: the logo and its line where the ending leaves them, and
+  // under them what the film is about; kicker is a small line above it, status a chip under it.
+  function titleCard(t, title, o = {}) {
+    const p = eo(seg(t, 0, 0.35)),
+      q = eo(seg(t, 0.2, 0.6));
+    const size = fit(title, 1700, 104);
+    return (
+      `<rect width="1920" height="1080" fill="${C.night}"/>` +
+      `<image href="${LOGO}" x="660" y="44" width="600" height="200" opacity="${p}" preserveAspectRatio="xMidYMid meet"/>` +
+      txt("Assurance as a Platform (AaaP)", 960, 354, 53, { anchor: "middle", fill: C.ink, ls: -0.5, op: p }) +
+      (o.kicker ? txt(o.kicker, 960, 520, 54, { anchor: "middle", fill: C.leafL, w: 600, op: q }) : "") +
+      txt(title, 960, (o.kicker ? 640 : 612) + (1 - q) * 18, size, { w: 600, anchor: "middle", fill: C.white, ls: -0.02 * size, op: q }) +
+      (o.status
+        ? `<g opacity="${q}"><rect x="761" y="${o.kicker ? 712 : 690}" rx="35" width="398" height="78" fill="${C.yellow}"/>${txt(o.status, 960, (o.kicker ? 712 : 690) + 54, 44, { anchor: "middle", fill: C.night, w: 600 })}</g>`
+        : "")
+    );
+  }
+
   // The teaser's last card, t in seconds from its start: the lockup, then "Assured," alone
   // for a while, then "not assumed." under it, and both stay.
   function assured(t) {
@@ -97,20 +118,21 @@
       fid = 0;
       return inner(old ? shortFrame((answer ? 5.8 : 1.8) + u) : wrapSVG(story(id, pose, answer ? 4 + u : u)));
     };
-    // the ending is the series' own, frame for frame
-    if (f >= CUT.happy) return seriesFrame(ENDING.from + (f - CUT.happy), row);
-    if (f >= CUT.answer) return pilotFrame(11.0 + (f - CUT.answer) / FPS);
-    if (f >= CUT.problem && f < CUT.tired) return pilotFrame(5.15 + (f - CUT.problem) / FPS);
+    // the ending is the series' own, frame for frame; so are the three faces
+    if (f >= CUT.relief) return seriesFrame(ENDING.from + (f - CUT.relief), row);
+    if (f >= CUT.answer) return pilotFrame(10.4 + (f - CUT.answer) / FPS);
+    if (f >= CUT.problem && f < CUT.panic) return pilotFrame(5.0 + (f - CUT.problem) / FPS);
+    if (f < CUT.title) return wrapSVG(titleCard(f / FPS, title, { status: showStatus ? status : "" }));
+    if (f < CUT.tired) return pilotFrame((f - CUT.title) / FPS);
     let body, over;
     if (f < CUT.problem) {
-      const s = f / FPS;
+      const s = (f - CUT.tired) / FPS;
       body = scene(Math.min(s, 3.19), false);
-      // no logo over the cold start; it comes back once the problem has been seen
-      over = bar(cut.cold, seg(s, 0.03, 0.25) * (1 - seg(s, 4.2, 4.4)), { mono: cut.mono }) + (s >= 1.5 ? BUG : "");
+      over = BUG + bar(cut.cold, seg(s, 0.1, 0.35) * (1 - seg(s, 4.2, 4.4)), { mono: cut.mono });
     } else {
-      const u = ((f - CUT.tired) / FPS) * SLOW.film;
+      const u = ((f - CUT.panic) / FPS) * SLOW.film;
       body = scene(Math.min(u, 3.66), true);
-      over = BUG + bar(cut.punch, seg(u, 1.9, 2.15), { sub: title });
+      over = BUG + bar(cut.punch, seg(u, PUNCH.film, PUNCH.film + 0.25), { sub: title });
     }
     if (status && showStatus) over += statusBadge(status);
     return wrapSVG(
@@ -118,8 +140,8 @@
     );
   }
 
-  // The teaser of the homepage's hero, a loop of ten seconds: failed, re-run, failed,
-  // re-run, passed; Flaky behind the checkbox; Fištrónek finds out why.
+  // The teaser of the homepage's hero, a loop: failed, re-run, failed, re-run, passed; Flaky
+  // behind the checkbox; Fištrónek finds out why; "Assured,", "not assumed."
   function retryFrame(f) {
     const t = (f % TEASER) / FPS;
     fid = 0;
@@ -163,7 +185,7 @@
       1.5 - 0.2 * pressed,
     );
     let b = ground;
-    // from 6.5 s: Fištrónek lifts the checkbox and Flaky ends behind the tape
+    // Fištrónek lifts the checkbox and Flaky ends behind the tape
     const lift = eo(seg(t, 9.7, 10.6));
     const swap = seg(t, 10.7, 11.1);
     const peek = eo(seg(t, 4.5, 5.1)) * (1 - seg(t, 10.4, 10.7));
@@ -357,19 +379,15 @@
     const preview = role.status;
     if (f >= ROLE.answer) return seriesFrame(ENDING.from + (f - ROLE.answer), endRow);
     let b = ground;
-    if (f < ROLE.question) {
-      const t = f / FPS;
-      const size = fit(role.question, 1640, 118);
-      b += txt(role.kicker, 960, 400, 54, { anchor: "middle", fill: C.leafL, w: 600, op: eo(seg(t, 0, 0.3)) });
-      b += at(960, 560 + 20 * (1 - eo(seg(t, 0.1, 0.5))), label(role.question, 0, 0, size), 1, 0, eo(seg(t, 0.1, 0.5)));
-    } else if (f < ROLE.monday) {
-      const u = (f - ROLE.question) / FPS;
+    if (f < ROLE.title) return wrapSVG(titleCard(f / FPS, role.question, { kicker: role.kicker, status: preview }));
+    if (f < ROLE.monday) {
+      const u = (f - ROLE.title) / FPS;
       b += MONDAY[role.id](u) + BUG + bar(role.monday, seg(u, 0.15, 0.4) * (1 - seg(u, 3.75, 4)));
     } else {
       const u = ((f - ROLE.monday) / FPS) * SLOW.role;
-      b += ANSWER[role.id](u) + BUG + bar(role.punch, seg(u, 2.05, 2.25), { sub: role.question });
+      b += ANSWER[role.id](u) + BUG + bar(role.punch, seg(u, PUNCH.role, PUNCH.role + 0.2), { sub: role.question });
     }
-    if (preview && f >= ROLE.question) b += statusBadge(preview);
+    if (preview) b += statusBadge(preview);
     return wrapSVG(b);
   }
 

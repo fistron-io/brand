@@ -96,21 +96,25 @@ which git ignores; `--out <dir>` writes elsewhere.
 
 ## The cut
 
-`cuts.js` retells each solution film from its problem, and holds the hero's teaser and the
-role films. It draws no story again: a film's problem, its answer and its ending come from
-`series.js` and `shorts.js` as they are. Its texts are in `cuts.json`.
+`cuts.js` retells each solution film for a person who watches it once, and holds the hero's
+teaser and the role films. It draws no story again: a film's faces, its problem, its answer
+and its ending come from `series.js` and `shorts.js` as they are. Its texts are in
+`cuts.json`.
 
-A person watches these films. An answer plays slower than it was drawn, a caption stays
-long enough to be read, and the ending is the series' own, frame for frame: "Elevate
+A person watches these films. A film says what it is about before it starts, an answer plays
+slower than it was drawn, a caption stays long enough to be read, each face stays as long
+as the series shows it, and the ending is the series' own, frame for frame: "Elevate
 engineering potential." to "Elevate your 🫵 potential.", then the call. Do not shorten it.
 
-| Time | A solution film (20.5 s) |
+| Time | A solution film (26.6 s) |
 | --- | --- |
-| 0–4.4 s | The problem, across the whole frame, with its caption from the first frame. No face; the small logo comes at 1.5 s. |
-| 4.4–4.9 s | The tired face, a cut of half a second. |
-| 4.9–11.9 s | Fištrónek's answer, at 0.7 of the speed it was drawn. From 7.6 s the punchline, with the solution's name under it. |
-| 11.9–12.4 s | The happy face, a cut of half a second. |
-| 12.4–20.5 s | The series' ending, as it is. A film of a solution that is not available yet says so in its corner and ends as the series' previews do. |
+| 0–2 s | The title: the logo and its line where the ending leaves them, and the solution's name under them. A solution that is not available yet says so here. |
+| 2–3.8 s | The tired face. |
+| 3.8–8.2 s | The problem, across the whole frame, with its caption. |
+| 8.2–9 s | The face in panic. |
+| 9–16 s | Fištrónek's answer, at 0.7 of the speed it was drawn. From 11.7 s the punchline, with the solution's name under it. |
+| 16–18.5 s | The relieved face. |
+| 18.5–26.6 s | The series' ending, as it is. A film of a solution that is not available yet says so in its corner and ends as the series' previews do. |
 
 `retry` is the teaser of the homepage's hero, a loop of 19.5 seconds: failed, re-run,
 failed, re-run, passed (4.5 s); Flaky behind the checkbox (4 s); Fištrónek lifts it and
@@ -119,9 +123,9 @@ under it, and both stay. Its last frames lead back to its first, so the loop has
 its still is the frame at six seconds.
 
 The role films (`role-developer`, `role-quality-engineer`, `role-platform-engineer`,
-`role-manager`) are 22.3 seconds each: the role's question (2.2 s), its Monday (4 s),
-Fištrónek's answer at half the speed it was drawn, the punchline from its fourth second
-(8 s), and the series' ending.
+`role-manager`) are 22.6 seconds each: the title with the role's question under the logo
+(2.5 s), its Monday (4 s), Fištrónek's answer at half the speed it was drawn, the punchline
+from its fourth second (8 s), and the series' ending.
 
 A film of `cuts.json` names the film's file as fistron.io keeps it (`id`), its row of
 `series.json` (`row`), its caption (`cold`) and its punchline (`punch`). A caption says
