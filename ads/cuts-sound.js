@@ -10,7 +10,7 @@ const SR = 48000,
   TAU = Math.PI * 2,
   // how loud the effects are without music, and how much quieter they are under it
   LEVEL = 1.6,
-  UNDER = 0.5;
+  UNDER = 0.25;
 
 // the notes the pitched effects use, all of C major, the music's key; where an effect plays
 // several notes they are a sixteenth of the music apart
