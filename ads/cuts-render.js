@@ -33,7 +33,7 @@ const jobs = [
     if (!row) throw new Error(`cuts.json: no row ${cut.row} in series.json`);
     return { file: cut.id, variant: row[2], fn: "cutFrame", args: [row, cut], frames: 798, still: 214, check: [30, 80, 130, 214, 250, 300, 380, 470, 500, 540, 640, 790] };
   }),
-  { file: "retry", variant: "flaky", fn: "retryFrame", args: [], frames: 585, still: 180, check: [0, 66, 125, 160, 220, 270, 300, 330, 400, 445, 480, 540] },
+  { file: "retry", variant: "flaky", fn: "retryFrame", args: [], frames: 705, still: 180, check: [0, 66, 125, 180, 270, 310, 345, 375, 400, 430, 520, 570, 640, 700] },
   ...cuts.roles.map((role) => ({ file: role.file, variant: "flaky", fn: "roleFrame", args: [role, endRow(role)], frames: 678, still: 160, check: [40, 130, 190, 260, 330, 420, 450, 540, 670] })),
 ].filter((job) => !only.length || only.includes(job.file));
 

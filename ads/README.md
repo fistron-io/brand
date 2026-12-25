@@ -116,11 +116,12 @@ engineering potential." to "Elevate your 🫵 potential.", then the call. Do not
 | 16–18.5 s | The relieved face. |
 | 18.5–26.6 s | The series' ending, as it is. A film of a solution that is not available yet says so in its corner and ends as the series' previews do. |
 
-`retry` is the teaser of the homepage's hero, a loop of 19.5 seconds: failed, re-run,
-failed, re-run, passed (4.5 s); Flaky behind the checkbox (4 s); Fištrónek lifts it and
-Flaky ends behind the tape (6 s); then the lockup, "Assured," alone, and "not assumed."
-under it, and both stay. Its last frames lead back to its first, so the loop has no seam;
-its still is the frame at six seconds.
+`retry` is the teaser of the homepage's hero, a loop of 23.5 seconds with no title: failed,
+re-run, failed, re-run, passed (4.5 s); Flaky behind the checkbox (4 s); Fištrónek lifts it
+and Flaky ends behind the tape (3.5 s); the card that says why it failed, a line at a time:
+the same commit's three runs, the test, the reason (6 s); then the lockup, "Assured" alone,
+and "not assumed." under it, and both stay. Its last frames lead back to its first, so the
+loop has no seam; its still is the frame at six seconds.
 
 The role films (`role-developer`, `role-quality-engineer`, `role-platform-engineer`,
 `role-manager`) are 22.6 seconds each: the title with the role's question under the logo

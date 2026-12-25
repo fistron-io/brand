@@ -17,7 +17,7 @@
   const SLOW = { film: 0.7, role: 0.5 };
   // when an answer's punchline appears, in the scene's own seconds
   const PUNCH = { film: 1.9, role: 2.05 };
-  const TEASER = 585;
+  const TEASER = 705;
   const ROLE = { title: 75, monday: 195, answer: 435, end: 435 + ENDING.frames };
 
   const at = (x, y, b, s = 1, r = 0, a = 1) =>
@@ -96,7 +96,7 @@
     );
   }
 
-  // The teaser's last card, t in seconds from its start: the lockup, then "Assured," alone
+  // The teaser's last card, t in seconds from its start: the lockup, then "Assured" alone
   // for a while, then "not assumed." under it, and both stay.
   function assured(t) {
     const p = eo(seg(t, 0, 0.5)),
@@ -105,7 +105,7 @@
     return (
       `<rect width="1920" height="1080" fill="${C.night}"/>` +
       `<image href="${LOGO}" x="660" y="${150 + (1 - p) * 30}" width="600" height="200" opacity="${p}" preserveAspectRatio="xMidYMid meet"/>` +
-      txt("Assured,", 960, 560 + (1 - first) * 18, 124, { w: 600, anchor: "middle", fill: C.leafL, ls: -2.5, op: first }) +
+      txt("Assured", 960, 560 + (1 - first) * 18, 124, { w: 600, anchor: "middle", fill: C.leafL, ls: -2.5, op: first }) +
       txt("not assumed.", 960, 710 + (1 - second) * 18, 124, { w: 600, anchor: "middle", fill: C.white, ls: -2.5, op: second })
     );
   }
@@ -141,7 +141,7 @@
   }
 
   // The teaser of the homepage's hero, a loop: failed, re-run, failed, re-run, passed; Flaky
-  // behind the checkbox; Fištrónek finds out why; "Assured,", "not assumed."
+  // behind the checkbox; Fištrónek finds out why and the card says it; "Assured", "not assumed."
   function retryFrame(f) {
     const t = (f % TEASER) / FPS;
     fid = 0;
@@ -208,14 +208,37 @@
       if (t >= 8.5)
         b += at(-420 + 640 * eo(seg(t, 8.5, 9.6)), 520 + Math.sin(t * 5) * 8, crow("investigating", -330, -305, 660), 1, 0, scene);
     }
-    if (swap > 0) b += at(960, 470 + 30 * (1 - eo(swap)), crow("quarantine", -520, -481, 1040), 1, 0, eo(swap));
+    if (swap > 0) {
+      b += at(560, 480 + 30 * (1 - eo(swap)), crow("quarantine", -440, -407, 880), 1, 0, eo(swap));
+      // why it failed: the same commit ran three times, and the test is the reason
+      const card = eo(seg(t, 12.0, 12.4)),
+        name = eo(seg(t, 12.9, 13.3)),
+        reason = eo(seg(t, 13.9, 14.3));
+      b += at(
+        1400,
+        430 + 24 * (1 - card),
+        box(0, 0, 820, 520, C.white, 30) +
+          label("same commit · 3 runs", -350, -180, 42, "#5c6890", true, "start") +
+          repeat(3, (i) => at(-250 + 200 * i, -78, badge(i === 2, 0.66)) + label(builds[i], -250 + 200 * i, 14, 36, C.night, true)) +
+          at(0, 0, label("test_checkout", -350, 122, 60, C.night, true, "start") + at(238, 104, box(0, 0, 200, 76, C.yellow, 38) + label("flaky", 0, 16, 46, C.night)), 1, 0, name) +
+          at(0, 0, label("waits 2 s · the page needs 3 s", -350, 208, 38, "#b3261e", true, "start"), 1, 0, reason),
+        1,
+        0,
+        card,
+      );
+    }
     if (t < 4.8) b += pointer;
     const say = (s, a, z) => bar(s, seg(t, a, a + 0.25) * (1 - seg(t, z - 0.25, z)));
-    b += say("Re-run.", 1.6, 3.0) + say("Fixed?", 3.9, 4.6) + say("Passed on retry is not a fix.", 4.9, 8.6) + say("Fistron finds out why.", 9.3, 14.3);
-    if (t >= 14.3) {
+    b +=
+      say("Re-run.", 1.6, 3.0) +
+      say("Fixed?", 3.9, 4.6) +
+      say("Passed on retry is not a fix.", 4.9, 8.6) +
+      say("Fistron finds out why.", 9.3, 13.7) +
+      say("The test waits 2 s. The page needs 3.", 14.0, 17.9);
+    if (t >= 18.0) {
       // the lockup and the line in two steps, then the first frame again so the loop has no seam
-      const back0 = seg(t, 19.0, 19.47);
-      b = at(0, 0, assured(t - 14.3), 1, 0, 1);
+      const back0 = seg(t, 23.0, 23.47);
+      b = at(0, 0, assured(t - 18.0), 1, 0, 1);
       if (back0 > 0) b += at(0, 0, inner(retryFrame(0)), 1, 0, eo(back0));
     }
     return wrapSVG(b);
