@@ -414,5 +414,72 @@
     return wrapSVG(b);
   }
 
-  Object.assign(window, { cutFrame, retryFrame, roleFrame, CUT, TEASER, ROLE, ENDING });
+  // What is heard and when: [sound, seconds, ...its arguments]; cuts-sound.js makes the
+  // sounds. A cue's time is its scene's time: move a scene and its cue moves here.
+  // kind is "film", "retry" or "role"; a role film also gives its role's id.
+  function cues(kind, id) {
+    const s = (f) => f / FPS;
+    if (kind === "film") {
+      const answer = s(CUT.panic);
+      return [
+        ["note", 0.2],
+        ["sigh", s(CUT.title) + 0.15],
+        ["buzz", s(CUT.tired) + 0.12],
+        ["panic", s(CUT.problem) + 0.05],
+        ["whoosh", answer],
+        ["chime", answer + PUNCH.film / SLOW.film],
+        ["relief", s(CUT.answer) + 0.15],
+        ["ending", s(CUT.relief)],
+      ];
+    }
+    if (kind === "retry")
+      return [
+        // failed, re-run, failed, re-run, passed
+        ["buzz", 0.05],
+        ["click", 2.0],
+        ["buzz", 2.47],
+        ["click", 3.35],
+        ["ding", 3.87],
+        // Flaky peeks out; Fištrónek flies in, lifts the checkbox, and the tape is up
+        ["giggle", 4.7],
+        ["whoosh", 8.5],
+        ["rise", 9.7],
+        ["thud", 10.75],
+        // the card: the runs, the test, the reason
+        ["tick", 12.05],
+        ["tick", 12.95],
+        ["chime", 13.95],
+        ["assured", 18.0],
+      ];
+    const m = s(ROLE.title),
+      a = s(ROLE.monday),
+      slow = (u) => a + u / SLOW.role;
+    const scale = [783.99, 698.46, 659.25, 587.33, 523.25];
+    const monday = {
+      // each duck says "Not me.", a note lower than the one before
+      developer: [["buzz", m + 0.1], ...scale.map((f, i) => ["tick", m + 0.5 + 0.45 * i, f, 0.16])],
+      // the duck lands on the button
+      "quality-engineer": Array.from({ length: 17 }, (_, k) => ["click", m + (k + 1) / 4.5, 0.1]),
+      // the stamp, then the duck against the door
+      "platform-engineer": [["thud", m + 0.4], ["buzz", m + 1.12], ...[1.87, 2.62, 3.37].map((u) => ["thud", m + u, 0.14])],
+      // eight dashboards turn green, and everyone waits
+      manager: [...Array.from({ length: 8 }, (_, i) => ["tick", m + 0.1 + 0.08 * i, 1046.5, 0.08]), ["sigh", m + 1.7]],
+    };
+    const lines = {
+      developer: [1.5, 1.85],
+      "quality-engineer": [0.9, 1.3, 1.8],
+      "platform-engineer": [0.6, 0.9, 1.2, 1.75],
+      manager: [0.5, 0.7, 0.9, 1.1],
+    };
+    return [
+      ["note", 0.2],
+      ...monday[id],
+      ["whoosh", a],
+      ...lines[id].map((u) => ["tick", slow(u)]),
+      ["chime", slow(PUNCH.role)],
+      ["ending", s(ROLE.answer)],
+    ];
+  }
+
+  Object.assign(window, { cutFrame, retryFrame, roleFrame, cues, CUT, TEASER, ROLE, ENDING });
 })();

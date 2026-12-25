@@ -133,10 +133,18 @@ A film of `cuts.json` names the film's file as fistron.io keeps it (`id`), its r
 what its scene shows: a number or a name in it is the scene's own. Shift-left keeps its
 own film of five steps.
 
+The films have sound. `cuts-sound.js` makes every sound from sines and noise: there is no
+recording, no library sound and no voice. `cues()` in `cuts.js` says what is heard and when,
+beside the timing of the scene it belongs to: an effect for what happens (a buzzer for a
+failure, a click, Fištrónek's arrival, a chime at the punchline) and a quiet chord under the
+ending, whose picture stays as it is. A film that plays by itself on a page plays muted;
+the sound is for a visitor who starts it.
+
 ```sh
 node ads/cuts-render.js ads/out/cuts            # every film, 1280x720, with its still
 ONLY=flaky,retry node ads/cuts-render.js ads/out/cuts
 node ads/cuts-render.js ads/out/cuts --proof    # stills of each scene instead
+node ads/cuts-render.js ads/out/cuts --silent   # without the sound track
 SIZE=1920 node ads/cuts-render.js ads/out/masters
 ```
 

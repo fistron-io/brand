@@ -4,6 +4,7 @@
 //   ONLY=flaky,retry,role-manager node ads/cuts-render.js ads/out/cuts
 //   node ads/cuts-render.js ads/out/cuts --proof         stills of each scene instead of the films
 //   SIZE=1920 node ads/cuts-render.js ads/out/masters    Full HD
+//   node ads/cuts-render.js ads/out/cuts --silent        without the sound track
 //
 // Needs what the series needs: npm install, a Chromium (CHROMIUM or Playwright's), the system's
 // Noto Color Emoji and ffmpeg with libx264.
@@ -11,19 +12,21 @@ const fs = require("fs"),
   path = require("path"),
   { chromium } = require("playwright"),
   { spawn } = require("child_process"),
-  { once } = require("events");
+  { once } = require("events"),
+  { wav } = require("./cuts-sound");
 const root = path.resolve(__dirname, "..");
 const rows = require("./series.json"),
   cuts = require("./cuts.json");
 const out = path.resolve(process.argv[2] || "ads/out/cuts"),
   proof = process.argv.includes("--proof"),
+  silent = process.argv.includes("--silent"),
   only = (process.env.ONLY || "").split(",").filter(Boolean),
   width = Number(process.env.SIZE || 1280),
   scale = width / 1920;
 fs.mkdirSync(out, { recursive: true });
 
 // What to film: its file, the stage's variant, the frame function and its argument, its
-// length in frames, the frame of its still and the frames to check.
+// length in frames, the frame of its still, the frames to check and whose sound it has.
 // a role film ends as the series does: on an available solution's ending, or, for a role
 // that is not available yet, on the ending of a solution with that status
 const endRow = (role) => rows.find((r) => (role.status ? r[3] === role.status && r[4] !== false : !r[3]));
@@ -31,10 +34,10 @@ const jobs = [
   ...cuts.films.map((cut) => {
     const row = rows.find((r) => r[0] === cut.row);
     if (!row) throw new Error(`cuts.json: no row ${cut.row} in series.json`);
-    return { file: cut.id, variant: row[2], fn: "cutFrame", args: [row, cut], frames: 798, still: 214, check: [30, 80, 130, 214, 250, 300, 380, 470, 500, 540, 640, 790] };
+    return { file: cut.id, variant: row[2], fn: "cutFrame", args: [row, cut], sound: ["film"], frames: 798, still: 214, check: [30, 80, 130, 214, 250, 300, 380, 470, 500, 540, 640, 790] };
   }),
-  { file: "retry", variant: "flaky", fn: "retryFrame", args: [], frames: 705, still: 180, check: [0, 66, 125, 180, 270, 310, 345, 375, 400, 430, 520, 570, 640, 700] },
-  ...cuts.roles.map((role) => ({ file: role.file, variant: "flaky", fn: "roleFrame", args: [role, endRow(role)], frames: 678, still: 160, check: [40, 130, 190, 260, 330, 420, 450, 540, 670] })),
+  { file: "retry", variant: "flaky", fn: "retryFrame", args: [], sound: ["retry"], frames: 705, still: 180, check: [0, 66, 125, 180, 270, 310, 345, 375, 400, 430, 520, 570, 640, 700] },
+  ...cuts.roles.map((role) => ({ file: role.file, variant: "flaky", fn: "roleFrame", args: [role, endRow(role)], sound: ["role", role.id], frames: 678, still: 160, check: [40, 130, 190, 260, 330, 420, 450, 540, 670] })),
 ].filter((job) => !only.length || only.includes(job.file));
 
 (async () => {
@@ -82,9 +85,13 @@ const jobs = [
     if (proof) {
       for (const f of job.check) fs.writeFileSync(path.join(out, `${job.file}-${String(f).padStart(3, "0")}.jpg`), await shot(f, 80, 0.25));
     } else {
-      const video = path.join(out, job.file + ".mp4");
+      const video = path.join(out, job.file + ".mp4"),
+        track = path.join(out, job.file + ".wav");
+      // the sound is as long as the picture, so the two end together
+      if (!silent) fs.writeFileSync(track, wav(await page.evaluate((sound) => cues(...sound), job.sound), job.frames / 30));
+      const audio = silent ? ["-an"] : ["-i", track, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "128k"];
       const encode = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-",
-        "-an", "-c:v", "libx264", "-preset", "medium", "-crf", width > 1280 ? "18" : "23", "-pix_fmt", "yuv420p", "-profile:v", "high",
+        ...audio, "-c:v", "libx264", "-preset", "medium", "-crf", width > 1280 ? "18" : "23", "-pix_fmt", "yuv420p", "-profile:v", "high",
         "-r", "30", "-movflags", "+faststart", video], { stdio: ["pipe", "inherit", "inherit"] });
       for (let f = 0; f < job.frames; f++) {
         const jpeg = await shot(f);
@@ -93,6 +100,7 @@ const jobs = [
       }
       encode.stdin.end();
       const [code] = await once(encode, "close");
+      if (!silent) fs.rmSync(track);
       if (code) throw new Error(`${job.file}: ffmpeg exited ${code}`);
       info[job.file] = { seconds: job.frames / 30 };
     }
