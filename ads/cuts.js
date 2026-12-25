@@ -1,14 +1,21 @@
-// The cut: each solution film retold in 12 seconds, the hero's teaser and the role films.
+// The cut: each solution film retold from its problem, the hero's teaser and the role films.
 // It draws nothing of the stories again: the problem and the answer of a film come from
-// series.js and shorts.js as they are; this file sets their order, their captions and the
-// end card. Loaded after film.js, shorts.js and series.js; its texts are in cuts.json.
+// series.js and shorts.js as they are, and so does the ending, frame for frame the series'
+// own ("Elevate engineering potential." to "Elevate your potential."); this file sets
+// their order, their pace and their captions. A person watches these, not a machine: an
+// answer plays slower than it was drawn and its punchline stays to be read. Loaded after
+// film.js, shorts.js and series.js; its texts are in cuts.json.
 (() => {
   const FPS = 30;
+  // The series' ending starts at its frame 387 and lasts to its last, 629.
+  const ENDING = { from: 387, frames: 243 };
   // A solution film, in frames: the problem with its caption from the first frame, a face
-  // for half a second, the answer with its punchline, a face for half a second, the end card.
-  const CUT = { problem: 114, tired: 129, answer: 270, happy: 285, end: 360 };
-  const TEASER = 300;
-  const ROLE = { question: 45, monday: 165, answer: 285, end: 360 };
+  // for half a second, the answer with its punchline, a face for half a second, the ending.
+  const CUT = { problem: 132, tired: 147, answer: 357, happy: 372, end: 372 + ENDING.frames };
+  // how much slower than drawn an answer plays
+  const SLOW = { film: 0.7, role: 0.5 };
+  const TEASER = 585;
+  const ROLE = { question: 66, monday: 186, answer: 426, end: 426 + ENDING.frames };
 
   const at = (x, y, b, s = 1, r = 0, a = 1) =>
     `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" opacity="${a}">${b}</g>`;
@@ -68,22 +75,17 @@
   }
   const statusBadge = (status) =>
     `<rect x="1480" y="35" rx="35" width="398" height="78" fill="${C.yellow}"/>${txt(status, 1679, 89, 44, { anchor: "middle", fill: C.night, w: 600 })}`;
-  // The end card, t in seconds from its start: the lockup, a line, the call and the address.
-  function endCard(t, o = {}) {
-    const p = eo(seg(t, 0, 0.35)),
-      q = eo(seg(t, 0.18, 0.55)),
-      r = eo(seg(t, 0.45, 0.85));
-    const lineOf = o.elevate
-      ? `<text x="960" y="560" font-family="IBM Plex Sans" font-size="104" font-weight="600" text-anchor="middle" letter-spacing="-2" fill="${C.leafL}" opacity="${q}">Elevate your<tspan font-family="Noto Color Emoji" font-size="94"> 🫵</tspan><tspan> potential.</tspan></text>`
-      : txt("Assured, not assumed.", 960, 560, 100, { w: 600, anchor: "middle", fill: C.leafL, ls: -2, op: q });
+  // The teaser's last card, t in seconds from its start: the lockup, then "Assured," alone
+  // for a while, then "not assumed." under it, and both stay.
+  function assured(t) {
+    const p = eo(seg(t, 0, 0.5)),
+      first = eo(seg(t, 0.7, 1.1)),
+      second = eo(seg(t, 2.4, 2.8));
     return (
       `<rect width="1920" height="1080" fill="${C.night}"/>` +
-      `<image href="${LOGO}" x="660" y="${196 + (1 - p) * 30}" width="600" height="200" opacity="${p}" preserveAspectRatio="xMidYMid meet"/>` +
-      lineOf +
-      (o.bare
-        ? ""
-        : `<g opacity="${r}" transform="translate(960 ${742 + (1 - r) * 16})"><rect x="-300" y="-58" width="600" height="116" rx="20" fill="${C.leaf}"/>${txt(o.preview ? "Explore solutions" : "Start your pilot", 0, 18, 52, { w: 600, anchor: "middle", fill: "#fff" })}</g>` +
-          `<g opacity="${r}">${txt(o.preview ? "fistron.io/solutions/" : "fistron.io", 960, 900, 44, { anchor: "middle", fill: C.ink, mono: true })}</g>`)
+      `<image href="${LOGO}" x="660" y="${150 + (1 - p) * 30}" width="600" height="200" opacity="${p}" preserveAspectRatio="xMidYMid meet"/>` +
+      txt("Assured,", 960, 560 + (1 - first) * 18, 124, { w: 600, anchor: "middle", fill: C.leafL, ls: -2.5, op: first }) +
+      txt("not assumed.", 960, 710 + (1 - second) * 18, 124, { w: 600, anchor: "middle", fill: C.white, ls: -2.5, op: second })
     );
   }
 
@@ -95,8 +97,8 @@
       fid = 0;
       return inner(old ? shortFrame((answer ? 5.8 : 1.8) + u) : wrapSVG(story(id, pose, answer ? 4 + u : u)));
     };
-    if (f >= CUT.happy)
-      return wrapSVG(endCard((f - CUT.happy) / FPS, { preview: Boolean(status) }));
+    // the ending is the series' own, frame for frame
+    if (f >= CUT.happy) return seriesFrame(ENDING.from + (f - CUT.happy), row);
     if (f >= CUT.answer) return pilotFrame(11.0 + (f - CUT.answer) / FPS);
     if (f >= CUT.problem && f < CUT.tired) return pilotFrame(5.15 + (f - CUT.problem) / FPS);
     let body, over;
@@ -104,11 +106,11 @@
       const s = f / FPS;
       body = scene(Math.min(s, 3.19), false);
       // no logo over the cold start; it comes back once the problem has been seen
-      over = bar(cut.cold, seg(s, 0.03, 0.25) * (1 - seg(s, 3.6, 3.8)), { mono: cut.mono }) + (s >= 1.5 ? BUG : "");
+      over = bar(cut.cold, seg(s, 0.03, 0.25) * (1 - seg(s, 4.2, 4.4)), { mono: cut.mono }) + (s >= 1.5 ? BUG : "");
     } else {
-      const u = (f - CUT.tired) / FPS;
+      const u = ((f - CUT.tired) / FPS) * SLOW.film;
       body = scene(Math.min(u, 3.66), true);
-      over = BUG + bar(cut.punch, seg(u, 1.9, 2.2), { sub: title });
+      over = BUG + bar(cut.punch, seg(u, 1.9, 2.15), { sub: title });
     }
     if (status && showStatus) over += statusBadge(status);
     return wrapSVG(
@@ -129,7 +131,7 @@
     const shown = [0, 2.45, 3.85][run];
     const shake = running ? 0 : Math.sin((t - shown) * 60) * 10 * (1 - seg(t, shown, shown + 0.3)) * (passed ? 0 : 1);
     const cx = 760,
-      cy = 400;
+      cy = 450;
     const mark = running
       ? box(0, 0, 460, 460, blue, 102) +
         at(0, 0, line("M0 -132 A132 132 0 1 1 -132 0", C.white, 30), 1, t * 720)
@@ -141,7 +143,7 @@
     const press = (when) => seg(t, when - 0.05, when) * (1 - seg(t, when + 0.1, when + 0.25));
     const pressed = Math.max(press(2.0), press(3.35));
     const bx = 1370,
-      by = 400;
+      by = 450;
     const button = at(
       bx,
       by,
@@ -152,7 +154,7 @@
     );
     const go = (a, b) => eo(seg(t, a, b));
     const px = 1760 - 320 * go(1.5, 1.95),
-      py = 930 - 470 * go(1.5, 1.95);
+      py = 930 - 420 * go(1.5, 1.95);
     const away = eo(seg(t, 4.3, 4.8));
     const pointer = at(
       px + 300 * away,
@@ -162,9 +164,9 @@
     );
     let b = ground;
     // from 6.5 s: Fištrónek lifts the checkbox and Flaky ends behind the tape
-    const lift = eo(seg(t, 6.9, 7.5));
-    const swap = seg(t, 7.5, 7.75);
-    const peek = eo(seg(t, 4.5, 4.9)) * (1 - seg(t, 7.3, 7.55));
+    const lift = eo(seg(t, 9.7, 10.6));
+    const swap = seg(t, 10.7, 11.1);
+    const peek = eo(seg(t, 4.5, 5.1)) * (1 - seg(t, 10.4, 10.7));
     const giggle = Math.sin(t * 34) * 5 * peek;
     if (t >= 4.4 && swap < 1)
       b += flaky(cx + 196 + 36 * peek, cy - 170 - 104 * peek + giggle, 3.6, 14 + giggle);
@@ -173,25 +175,25 @@
       b += at(
         0,
         0,
-        at(0, 0, label("build " + builds[run], cx, 120, 46, grey, true), 1, 0, 1 - seg(t, 4.3, 4.5)) +
+        at(0, 0, label("build " + builds[run], cx, 160, 46, grey, true), 1, 0, 1 - seg(t, 4.3, 4.5)) +
           at(cx + shake, cy - 250 * lift, mark, 1, -24 * lift) +
-          label(word, cx, 790, 124, running ? grey : passed ? C.leafL : rose) +
+          label(word, cx, 836, 118, running ? grey : passed ? C.leafL : rose) +
           (t < 4.6 ? button : at(bx, by, "", 1)),
         1,
         0,
         scene,
       );
-      if (t >= 6.5)
-        b += at(-420 + 640 * eo(seg(t, 6.5, 7.0)), 520 + Math.sin(t * 5) * 8, crow("investigating", -330, -305, 660), 1, 0, scene);
+      if (t >= 8.5)
+        b += at(-420 + 640 * eo(seg(t, 8.5, 9.6)), 520 + Math.sin(t * 5) * 8, crow("investigating", -330, -305, 660), 1, 0, scene);
     }
     if (swap > 0) b += at(960, 470 + 30 * (1 - eo(swap)), crow("quarantine", -520, -481, 1040), 1, 0, eo(swap));
     if (t < 4.8) b += pointer;
-    const say = (s, a, z) => bar(s, seg(t, a, a + 0.2) * (1 - seg(t, z - 0.15, z)));
-    b += say("Re-run.", 1.6, 3.0) + say("Fixed?", 3.9, 4.5) + say("Passed on retry is not a fix.", 4.7, 6.5) + say("Fistron finds out why.", 6.8, 8.5);
-    if (t >= 8.5) {
-      // the lockup and the line, then the first frame again so the loop has no seam
-      const back0 = seg(t, 9.55, 9.98);
-      b = at(0, 0, endCard(t - 8.5, { bare: true }), 1, 0, 1);
+    const say = (s, a, z) => bar(s, seg(t, a, a + 0.25) * (1 - seg(t, z - 0.25, z)));
+    b += say("Re-run.", 1.6, 3.0) + say("Fixed?", 3.9, 4.6) + say("Passed on retry is not a fix.", 4.9, 8.6) + say("Fistron finds out why.", 9.3, 14.3);
+    if (t >= 14.3) {
+      // the lockup and the line in two steps, then the first frame again so the loop has no seam
+      const back0 = seg(t, 19.0, 19.47);
+      b = at(0, 0, assured(t - 14.3), 1, 0, 1);
       if (back0 > 0) b += at(0, 0, inner(retryFrame(0)), 1, 0, eo(back0));
     }
     return wrapSVG(b);
@@ -348,26 +350,28 @@
       return b;
     },
   };
-  function roleFrame(f, role) {
+  // endRow is a row of series.json whose ending the film takes: an available solution's,
+  // or for a role that is not available yet one with that status.
+  function roleFrame(f, role, endRow) {
     fid = 0;
     const preview = role.status;
-    if (f >= ROLE.answer) return wrapSVG(endCard((f - ROLE.answer) / FPS, { elevate: true, preview: Boolean(preview) }));
+    if (f >= ROLE.answer) return seriesFrame(ENDING.from + (f - ROLE.answer), endRow);
     let b = ground;
     if (f < ROLE.question) {
       const t = f / FPS;
       const size = fit(role.question, 1640, 118);
-      b += txt(role.kicker, 960, 400, 54, { anchor: "middle", fill: C.leafL, w: 600, op: eo(seg(t, 0, 0.2)) });
-      b += at(960, 560 + 20 * (1 - eo(seg(t, 0.05, 0.35))), label(role.question, 0, 0, size), 1, 0, eo(seg(t, 0.05, 0.35)));
+      b += txt(role.kicker, 960, 400, 54, { anchor: "middle", fill: C.leafL, w: 600, op: eo(seg(t, 0, 0.3)) });
+      b += at(960, 560 + 20 * (1 - eo(seg(t, 0.1, 0.5))), label(role.question, 0, 0, size), 1, 0, eo(seg(t, 0.1, 0.5)));
     } else if (f < ROLE.monday) {
       const u = (f - ROLE.question) / FPS;
       b += MONDAY[role.id](u) + BUG + bar(role.monday, seg(u, 0.15, 0.4) * (1 - seg(u, 3.75, 4)));
     } else {
-      const u = (f - ROLE.monday) / FPS;
-      b += ANSWER[role.id](u) + BUG + bar(role.punch, seg(u, 2.0, 2.3), { sub: role.question });
+      const u = ((f - ROLE.monday) / FPS) * SLOW.role;
+      b += ANSWER[role.id](u) + BUG + bar(role.punch, seg(u, 2.05, 2.25), { sub: role.question });
     }
     if (preview && f >= ROLE.question) b += statusBadge(preview);
     return wrapSVG(b);
   }
 
-  Object.assign(window, { cutFrame, retryFrame, roleFrame, CUT, TEASER, ROLE });
+  Object.assign(window, { cutFrame, retryFrame, roleFrame, CUT, TEASER, ROLE, ENDING });
 })();

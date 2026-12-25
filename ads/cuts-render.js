@@ -1,4 +1,4 @@
-// Renders the cut (cuts.js): the solution films of 12 seconds, the teaser and the role films.
+// Renders the cut (cuts.js): the solution films, the teaser and the role films.
 //
 //   node ads/cuts-render.js ads/out/cuts                 every film, 1280x720 with its still
 //   ONLY=flaky,retry,role-manager node ads/cuts-render.js ads/out/cuts
@@ -24,14 +24,17 @@ fs.mkdirSync(out, { recursive: true });
 
 // What to film: its file, the stage's variant, the frame function and its argument, its
 // length in frames, the frame of its still and the frames to check.
+// a role film ends as the series does: on an available solution's ending, or, for a role
+// that is not available yet, on the ending of a solution with that status
+const endRow = (role) => rows.find((r) => (role.status ? r[3] === role.status && r[4] !== false : !r[3]));
 const jobs = [
   ...cuts.films.map((cut) => {
     const row = rows.find((r) => r[0] === cut.row);
     if (!row) throw new Error(`cuts.json: no row ${cut.row} in series.json`);
-    return { file: cut.id, variant: row[2], fn: "cutFrame", args: [row, cut], frames: 360, still: 96, check: [2, 60, 110, 120, 150, 200, 265, 275, 300, 350] };
+    return { file: cut.id, variant: row[2], fn: "cutFrame", args: [row, cut], frames: 615, still: 100, check: [2, 70, 125, 138, 170, 240, 330, 350, 365, 400, 520, 600] };
   }),
-  { file: "retry", variant: "flaky", fn: "retryFrame", args: [], frames: 300, still: 150, check: [0, 40, 66, 85, 110, 125, 160, 200, 215, 240, 270, 299] },
-  ...cuts.roles.map((role) => ({ file: role.file, variant: "flaky", fn: "roleFrame", args: [role], frames: 360, still: 120, check: [20, 60, 100, 150, 180, 230, 275, 300, 350] })),
+  { file: "retry", variant: "flaky", fn: "retryFrame", args: [], frames: 585, still: 180, check: [0, 66, 125, 160, 220, 270, 300, 330, 400, 445, 480, 540] },
+  ...cuts.roles.map((role) => ({ file: role.file, variant: "flaky", fn: "roleFrame", args: [role, endRow(role)], frames: 669, still: 150, check: [30, 120, 200, 260, 320, 400, 440, 520, 600, 660] })),
 ].filter((job) => !only.length || only.includes(job.file));
 
 (async () => {
