@@ -134,11 +134,13 @@ what its scene shows: a number or a name in it is the scene's own. Shift-left ke
 own film of five steps.
 
 The films have sound. `cuts-sound.js` makes every sound from sines and noise: there is no
-recording, no library sound and no voice. `cues()` in `cuts.js` says what is heard and when,
-beside the timing of the scene it belongs to: an effect for what happens (a buzzer for a
-failure, a click, Fištrónek's arrival, a chime at the punchline) and a quiet chord under the
-ending, whose picture stays as it is. A film that plays by itself on a page plays muted;
-the sound is for a visitor who starts it.
+recording, no library sound and no voice. Under the whole film runs music at 120 beats a
+minute: light while the problem is on, climbing as the face panics, the full band from
+Fištrónek's answer to the end, where one last chord rings. Over it, quieter, an effect marks
+what happens: a buzzer for a failure, a click, Fištrónek's arrival, a chime at the punchline.
+`cues()` in `cuts.js` says what is heard and when, and which bar of the music is what, beside
+the timing of the scenes. The ending's picture stays as it is. A film that plays by itself on
+a page plays muted; the sound is for a visitor who starts it.
 
 ```sh
 node ads/cuts-render.js ads/out/cuts            # every film, 1280x720, with its still

@@ -417,23 +417,33 @@
   // What is heard and when: [sound, seconds, ...its arguments]; cuts-sound.js makes the
   // sounds. A cue's time is its scene's time: move a scene and its cue moves here.
   // kind is "film", "retry" or "role"; a role film also gives its role's id.
+  //
+  // The music is 120 beats a minute, so a bar is two seconds, and its bars are placed so
+  // that the full band comes in with Fištrónek's answer and the last chord falls before
+  // the film ends. The teaser's twelve bars fill its loop exactly.
   function cues(kind, id) {
-    const s = (f) => f / FPS;
+    const s = (f) => f / FPS,
+      bar = 2,
+      // the nearest sixteenth of the music, so that a pitched effect falls in with it
+      near = (t) => Math.round(t * 8) / 8;
+    const band = ["drop:C", "drop:G", "drop:Am", "drop:F"];
     if (kind === "film") {
       const answer = s(CUT.panic);
       return [
-        ["note", 0.2],
-        ["sigh", s(CUT.title) + 0.15],
-        ["buzz", s(CUT.tired) + 0.12],
-        ["panic", s(CUT.problem) + 0.05],
+        ["music", 0, 120, answer - 4 * bar, ["verse:Am", "verse:F", "verse:Am", "build:G", ...band, ...band, "end:C"]],
+        ["note", 0.25],
+        ["sigh", s(CUT.title)],
+        ["buzz", near(s(CUT.tired) + 0.12)],
+        ["panic", near(s(CUT.problem) + 0.05)],
         ["whoosh", answer],
-        ["chime", answer + PUNCH.film / SLOW.film],
-        ["relief", s(CUT.answer) + 0.15],
+        ["chime", near(answer + PUNCH.film / SLOW.film)],
+        ["relief", s(CUT.answer)],
         ["ending", s(CUT.relief)],
       ];
     }
     if (kind === "retry")
       return [
+        ["music", 0, (12 * 4 * 60 * FPS) / TEASER, 0, ["verse:Am", "verse:F", "verse:Am", "verse:F", "verse:Am", "build:G", ...band, "end:C", "hold"]],
         // failed, re-run, failed, re-run, passed
         ["buzz", 0.05],
         ["click", 2.0],
@@ -472,11 +482,12 @@
       manager: [0.5, 0.7, 0.9, 1.1],
     };
     return [
-      ["note", 0.2],
+      ["music", 0, 120, a - 3 * bar, ["verse:Am", "verse:F", "build:G", ...band, "drop:C", "drop:G", "drop:F", "end:C"]],
+      ["note", 0.25],
       ...monday[id],
       ["whoosh", a],
       ...lines[id].map((u) => ["tick", slow(u)]),
-      ["chime", slow(PUNCH.role)],
+      ["chime", near(slow(PUNCH.role))],
       ["ending", s(ROLE.answer)],
     ];
   }
