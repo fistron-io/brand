@@ -38,9 +38,13 @@ function track(cueList, seconds) {
     kicks = [];
   const effects = LEVEL * (cueList.some(([name]) => name === "music") ? UNDER : 1);
   // adds a sound to a bus: from t0 for len seconds, fn(t) is its sample, wet how much of it echoes
+  // the music's style sets how loud its buses are and how far its notes give way to a kick
+  let level = 1,
+    pump = 0.5;
   const add = (bus, t0, len, gain, wet, fn) => {
     const a = Math.max(0, Math.round(t0 * SR)),
       m = Math.min(n - a, Math.round(len * SR));
+    if (bus !== dry) gain *= level;
     for (let i = 0; i < m; i++) {
       const v = fn(i / SR) * gain;
       bus[a + i] += v;
@@ -141,6 +145,59 @@ function track(cueList, seconds) {
       });
     },
   };
+  Object.assign(play, {
+    // a wooden bar: a xylophone
+    mallet(t, f, g = 1, decay = 0.2) {
+      for (const [ratio, amp, d] of [[1, 1, decay], [3, 0.4, decay * 0.4], [6.2, 0.2, decay * 0.2]])
+        add(tone, t, Math.min(1.5, d * 7), 0.1 * g * amp, 0.3, (x) => Math.sin(TAU * f * ratio * x) * ad(x, 0.002, d));
+    },
+    block(t, f = 880, g = 1) {
+      add(drum, t, 0.12, 0.2 * g, 0.15, (x) => (Math.sin(TAU * f * x) + 0.4 * Math.sin(TAU * f * 2.4 * x)) * ad(x, 0.001, 0.018));
+    },
+    shaker(t, g = 1) {
+      hiss(t, 0.12, 0.12 * g, 0.05, (x) => Math.min(1, x / 0.006) * Math.exp(-x / 0.025), 67 + Math.round(t * 997));
+    },
+    tom(t, f, g = 1) {
+      let phase = 0;
+      add(drum, t, 0.4, 0.3 * g, 0.15, (x) => {
+        phase += (TAU * f * (0.75 + 0.25 * Math.exp(-x / 0.05))) / SR;
+        return Math.sin(phase) * Math.exp(-x / 0.11);
+      });
+    },
+    // a round, short bass note: a tuba, or a plucked double bass
+    tuba(t, f, len, g = 1) {
+      add(tone, t, len + 0.06, 0.2 * g, 0.05, (x) => {
+        const v = Math.sin(TAU * f * x) + 0.5 * Math.sin(TAU * 2 * f * x) + 0.25 * Math.sin(TAU * 3 * f * x) + 0.1 * Math.sin(TAU * 4 * f * x);
+        return v * ar(x, len + 0.06, 0.012, 0.05) * Math.exp(-x / 0.35);
+      });
+    },
+    // an electric piano
+    keys(t, f, g = 1, decay = 0.9) {
+      add(tone, t, Math.min(2.5, decay * 4), 0.06 * g, 0.4, (x) => {
+        const v = Math.sin(TAU * f * x) + 0.3 * Math.sin(TAU * 2 * f * x) * Math.exp(-x / 0.3) + 0.25 * Math.sin(TAU * 4 * f * x) * Math.exp(-x / 0.06);
+        return v * ad(x, 0.004, decay);
+      });
+    },
+    // a soft held bass
+    sub(t, f, len, g = 1) {
+      add(tone, t, len, 0.085 * g, 0.03, (x) => (Math.sin(TAU * f * x) + 0.6 * Math.sin(TAU * 2 * f * x) + 0.3 * Math.sin(TAU * 3 * f * x)) * smooth(ar(x, len, 0.02, 0.1)));
+    },
+    // a high clear note that comes back, fainter, a dotted eighth later and once more
+    ping(t, f, step, g = 1) {
+      [1, 0.45, 0.2].forEach((echo, i) =>
+        add(tone, t + 3 * step * i, 1.2, 0.07 * g * echo, 0.5, (x) => (Math.sin(TAU * f * x) + 0.15 * Math.sin(TAU * 3 * f * x)) * ad(x, 0.003, 0.3)),
+      );
+    },
+    // a whistle that slides up
+    slide(t, f0, f1, len, g = 1) {
+      let phase = 0;
+      add(tone, t, len, 0.07 * g, 0.3, (x) => {
+        const p = x / len;
+        phase += (TAU * f0 * Math.pow(f1 / f0, p * p) * (1 + 0.01 * Math.sin(TAU * 6 * x))) / SR;
+        return Math.sin(phase) * smooth(ar(x, len, 0.05, 0.05));
+      });
+    },
+  });
   // the chords: the bass note, then the three notes of the chord
   const CHORD = { C: [65.41, 261.63, 329.63, 392.0], G: [98.0, 246.94, 293.66, 392.0], Am: [110.0, 261.63, 329.63, 440.0], F: [87.31, 261.63, 349.23, 440.0] };
   // the riff bass and chords share: three, three and two sixteenths, twice a bar
@@ -233,47 +290,204 @@ function track(cueList, seconds) {
     // The music, a bar at a time. bpm is its tempo, origin when its first bar starts, and
     // each bar says what it is and its chord: "verse:Am" is light, "build:G" climbs,
     // "drop:C" is the full band, "end:C" is one last chord that rings, "hold" lets it ring.
-    music(t, bpm, origin, bars) {
-      const step = 60 / bpm / 4;
+    // style is the band that plays it: one of STYLES.
+    music(t, bpm, origin, bars, style = "drive") {
+      const band = STYLES[style];
+      if (!band) throw new Error(`cuts-sound: no style "${style}"`);
+      level = band.level;
+      pump = band.pump;
+      const step = 60 / bpm / 4,
+        seen = {};
       if (origin > 0.2) play.swell(t, origin);
-      let full = 0;
       bars.forEach((spec, b) => {
         const [kind, name] = spec.split(":");
         if (kind === "hold") return;
+        if (!band[kind]) throw new Error(`cuts-sound: no bar "${spec}"`);
         const at = (i) => t + origin + (b * 16 + i) * step,
           [root, ...notes] = CHORD[name];
-        const chord = (i, g, bright, decay) => notes.forEach((f) => play.pluck(at(i), f, g, bright, decay));
-        if (kind === "verse") {
-          [0, 8].forEach((i) => play.kick(at(i), 0.85));
-          [4, 12].forEach((i) => play.clap(at(i), 0.45));
-          for (let i = 0; i < 16; i += 2) play.hat(at(i), i % 4 === 2 ? 0.8 : 0.45);
-          RIFF.forEach((i) => play.bass(at(i), root, 1.6 * step, 0.85, 9));
-          RIFF.forEach((i) => chord(i, 0.7, 14, 0.1));
-        } else if (kind === "build") {
-          [0, 4, 8, 12].forEach((i) => play.kick(at(i), 0.85));
-          [0, 2, 4, 6, 8, 9, 10, 11, 12, 13, 14].forEach((i, k) => play.snare(at(i), 0.35 + 0.06 * k));
-          for (let i = 0; i < 16; i += 2) play.hat(at(i), 0.6);
-          [0, 3, 6].forEach((i) => play.bass(at(i), root, 1.6 * step, 0.85, 8));
-          RIFF.forEach((i, k) => chord(i, 0.7 + 0.06 * k, 14 - 1.5 * k, 0.12));
-          play.riser(at(0), 16 * step);
-        } else if (kind === "drop") {
-          if (full % 4 === 0) play.crash(at(0));
-          [0, 4, 8, 12].forEach((i) => play.kick(at(i)));
-          [4, 12].forEach((i) => play.clap(at(i)));
-          for (let i = 0; i < 16; i++) i % 4 === 2 ? play.hat(at(i), 1, true) : i % 2 && play.hat(at(i), 0.4);
-          [2, 6, 10, 14].forEach((i) => play.bass(at(i), root, 1.7 * step, 1, 4));
-          RIFF.forEach((i) => chord(i, 1, 6, 0.2));
-          // the arpeggio: the chord's notes an octave up, a sixteenth each; louder the second time round
-          const up = [notes[0] * 2, notes[1] * 2, notes[2] * 2, notes[0] * 4, notes[2] * 2, notes[1] * 2];
-          for (let i = 0; i < 16; i++) play.pluck(at(i), up[i % 6], full < 4 ? 0.45 : 0.7, 10, 0.09);
-          full++;
-        } else if (kind === "end") {
-          play.crash(at(0));
-          play.kick(at(0));
-          play.bass(at(0), root, 1.5, 1, 5);
-          [...notes, notes[0] * 2].forEach((f) => play.pluck(at(0), f, 1.2, 4, 0.5));
-        } else throw new Error(`cuts-sound: no bar "${spec}"`);
+        // n counts the bars of this kind so far; chord plucks the chord at a time
+        const chord = (time, g, bright, decay) => notes.forEach((f) => play.pluck(time, f, g, bright, decay));
+        band[kind]({ at, step, root, notes, chord, name, n: seen[kind] || 0 });
+        seen[kind] = (seen[kind] || 0) + 1;
       });
+      level = 1;
+    },
+  };
+
+  // The bands. Each plays the same bars its own way; level evens out how loud they are and
+  // pump is how far the notes give way to each kick.
+  const STYLES = {
+    // a dance band: four kicks a bar, the bass between them, an arpeggio on top
+    drive: {
+      level: 1,
+      pump: 0.5,
+      verse({ at, step, root, chord }) {
+        [0, 8].forEach((i) => play.kick(at(i), 0.85));
+        [4, 12].forEach((i) => play.clap(at(i), 0.45));
+        for (let i = 0; i < 16; i += 2) play.hat(at(i), i % 4 === 2 ? 0.8 : 0.45);
+        RIFF.forEach((i) => play.bass(at(i), root, 1.6 * step, 0.85, 9));
+        RIFF.forEach((i) => chord(at(i), 0.7, 14, 0.1));
+      },
+      build({ at, step, root, chord }) {
+        [0, 4, 8, 12].forEach((i) => play.kick(at(i), 0.85));
+        [0, 2, 4, 6, 8, 9, 10, 11, 12, 13, 14].forEach((i, k) => play.snare(at(i), 0.35 + 0.06 * k));
+        for (let i = 0; i < 16; i += 2) play.hat(at(i), 0.6);
+        [0, 3, 6].forEach((i) => play.bass(at(i), root, 1.6 * step, 0.85, 8));
+        RIFF.forEach((i, k) => chord(at(i), 0.7 + 0.06 * k, 14 - 1.5 * k, 0.12));
+        play.riser(at(0), 16 * step);
+      },
+      drop({ at, step, root, notes, chord, n }) {
+        if (n % 4 === 0) play.crash(at(0));
+        [0, 4, 8, 12].forEach((i) => play.kick(at(i)));
+        [4, 12].forEach((i) => play.clap(at(i)));
+        for (let i = 0; i < 16; i++) i % 4 === 2 ? play.hat(at(i), 1, true) : i % 2 && play.hat(at(i), 0.4);
+        [2, 6, 10, 14].forEach((i) => play.bass(at(i), root, 1.7 * step, 1, 4));
+        RIFF.forEach((i) => chord(at(i), 1, 6, 0.2));
+        // the arpeggio: the chord's notes an octave up, a sixteenth each; louder the second time round
+        const up = [notes[0] * 2, notes[1] * 2, notes[2] * 2, notes[0] * 4, notes[2] * 2, notes[1] * 2];
+        for (let i = 0; i < 16; i++) play.pluck(at(i), up[i % 6], n < 4 ? 0.45 : 0.7, 10, 0.09);
+      },
+      end({ at, root, notes }) {
+        play.crash(at(0));
+        play.kick(at(0));
+        play.bass(at(0), root, 1.5, 1, 5);
+        [...notes, notes[0] * 2].forEach((f) => play.pluck(at(0), f, 1.2, 4, 0.5));
+      },
+    },
+    // a cartoon's band: it tiptoes while the problem is on, then a tuba goes oom-pah and a
+    // xylophone has the tune; the eighths swing
+    cartoon: {
+      level: 1.25,
+      pump: 0,
+      verse({ at, root, notes }) {
+        const sw = (i) => at(i % 4 === 2 ? i + 0.67 : i);
+        play.tuba(sw(0), root, 0.16, 1.1);
+        play.tuba(sw(8), root * 1.5, 0.16, 1);
+        play.block(sw(4), 880, 0.8);
+        play.block(sw(12), 660, 0.8);
+        for (let i = 0; i < 16; i += 2) play.shaker(sw(i), i % 4 ? 1.1 : 0.6);
+        // up the chord and back, on tiptoe
+        [0, 1, 2, 1, 0, 1, 2].forEach((k, i) => play.mallet(sw(2 * i), notes[k] * 2, 0.9, 0.12));
+      },
+      build({ at, step, root, notes }) {
+        [0, 4, 8, 12].forEach((i) => play.tuba(at(i), root, 0.14, 0.85));
+        for (let i = 0; i < 15; i++) play.snare(at(i), 0.25 + 0.045 * i);
+        play.slide(at(0), notes[2], notes[2] * 2, 15 * step);
+        play.swell(at(8), 8 * step, 0.8);
+      },
+      drop({ at, root, notes, chord, n }) {
+        const sw = (i) => at(i % 4 === 2 ? i + 0.67 : i),
+          high = [notes[0] * 2, notes[1] * 2, notes[2] * 2, notes[0] * 4];
+        if (n % 4 === 0) play.crash(at(0), 0.7);
+        [0, 4, 8, 12].forEach((i, k) => play.tuba(at(i), k % 2 ? root * 1.5 : root, 0.2, 1));
+        [2, 6, 10, 14].forEach((i) => chord(sw(i), 0.9, 7, 0.07));
+        [0, 8].forEach((i) => play.kick(at(i), 0.6));
+        [4, 12].forEach((i) => play.block(at(i), 880, 0.6));
+        for (let i = 0; i < 16; i += 2) play.shaker(sw(i), i % 4 ? 2 : 1);
+        [4, 12].forEach((i) => play.hat(at(i), 0.5));
+        // the tune: down the chord and up one bar, down from the top the next
+        (n % 2 ? [3, 2, 1, 2, 0, 1, 2, 3] : [2, 1, 0, 1, 2, 3, 2]).forEach((k, i) => play.mallet(sw(2 * i), high[k], 1, 0.16));
+      },
+      // ta-da
+      end({ at, root, notes, chord }) {
+        chord(at(0), 1, 8, 0.08);
+        play.tuba(at(0), root, 0.12, 1);
+        play.block(at(0), 880, 0.8);
+        const da = at(3);
+        play.crash(da, 0.9);
+        play.kick(da, 0.8);
+        play.tuba(da, root, 0.9, 1.1);
+        [...notes, notes[0] * 2].forEach((f) => play.pluck(da, f, 1.1, 5, 0.45));
+        [notes[0] * 2, notes[1] * 2, notes[2] * 2, notes[0] * 4].forEach((f, k) => play.mallet(da + 0.045 * k, f, 1, 0.3));
+      },
+    },
+    // a band in a hurry: half time while the problem is on, toms into the answer, then a
+    // backbeat, a bass that jumps the octave on every eighth and a run of sixteenths
+    dynamic: {
+      level: 1.05,
+      pump: 0.3,
+      verse({ at, step, root, chord }) {
+        [0, 6].forEach((i) => play.kick(at(i), 0.9));
+        play.snare(at(8), 0.9);
+        for (let i = 0; i < 16; i += 2) play.hat(at(i), i % 4 ? 0.7 : 0.45);
+        for (let i = 0; i < 16; i += 2) play.bass(at(i), root, 0.9 * step, 0.8, 14);
+        chord(at(0), 0.8, 10, 0.25);
+        chord(at(11), 0.6, 12, 0.15);
+      },
+      build({ at, step, root, chord }) {
+        [0, 4, 8, 12].forEach((i) => play.kick(at(i), 0.9));
+        [0, 2, 4, 6].forEach((i, k) => play.snare(at(i), 0.5 + 0.08 * k));
+        [8, 9, 10, 11, 12, 13, 14].forEach((i, k) => play.tom(at(i), 220 - 18 * k, 0.7 + 0.05 * k));
+        for (let i = 0; i < 8; i += 2) play.bass(at(i), root, 0.9 * step, 0.8, 12);
+        play.riser(at(0), 16 * step);
+        chord(at(0), 0.9, 8, 0.3);
+      },
+      drop({ at, step, root, notes, chord, n }) {
+        if (n % 2 === 0) play.crash(at(0));
+        [0, 6, 8].forEach((i) => play.kick(at(i)));
+        [4, 12].forEach((i) => (play.snare(at(i), 1.1), play.clap(at(i), 0.6)));
+        for (let i = 0; i < 16; i++) play.hat(at(i), i % 4 === 2 ? 0.9 : i % 2 ? 0.35 : 0.55);
+        for (let i = 0; i < 16; i += 2) play.bass(at(i), i % 4 ? root * 2 : root, 0.95 * step, 1, 5);
+        [0, 6, 12].forEach((i) => chord(at(i), 1, 5, 0.28));
+        const run = [notes[0], notes[1], notes[2], notes[0] * 2, notes[1] * 2, notes[2] * 2, notes[0] * 4, notes[2] * 2];
+        for (let i = 0; i < 16; i++) play.pluck(at(i), run[i % 8] * 2, n < 4 ? 0.5 : 0.75, 9, 0.08);
+        // every fourth bar ends on a fill
+        if (n % 4 === 3) [12, 13, 14, 15].forEach((i, k) => play.snare(at(i), 0.6 + 0.12 * k));
+      },
+      end({ at, root, notes }) {
+        play.crash(at(0));
+        play.kick(at(0));
+        play.snare(at(0), 1);
+        play.bass(at(0), root, 1.5, 1, 4);
+        [...notes, notes[0] * 2, notes[2] * 2].forEach((f) => play.pluck(at(0), f, 1.1, 3.5, 0.55));
+      },
+    },
+    // a product film's band: a muted figure of eighths, an electric piano, a held bass and
+    // a shaker; from the answer on a light beat and one clear high note a bar
+    pro: {
+      level: 1.25,
+      pump: 0.12,
+      verse({ at, step, root, notes }) {
+        const figure = [notes[0], notes[2], notes[1], notes[2]];
+        play.kick(at(0), 0.55);
+        for (let i = 0; i < 16; i += 2) play.shaker(at(i), i % 4 ? 1.6 : 0.9);
+        for (let i = 0; i < 16; i += 2) play.pluck(at(i), figure[(i / 2) % 4], 0.9, 8, 0.07);
+        play.sub(at(0), root, 15.5 * step, 0.8);
+        notes.forEach((f) => play.keys(at(0), f, 0.8));
+      },
+      build({ at, step, root, notes }) {
+        const figure = [notes[0], notes[2], notes[1], notes[2]];
+        [0, 4, 8, 12].forEach((i) => play.kick(at(i), 0.5 + 0.03 * i));
+        for (let i = 0; i < 16; i += 2) play.shaker(at(i), 1.7);
+        for (let i = 0; i < 16; i += 2) play.pluck(at(i), figure[(i / 2) % 4], 0.9, 8 - i / 4, 0.08);
+        for (let i = 8; i < 16; i += 2) play.pluck(at(i), figure[(i / 2) % 4] * 2, 0.6 + 0.02 * i, 8, 0.08);
+        play.sub(at(0), root, 15.5 * step, 0.85);
+        notes.forEach((f) => play.keys(at(0), f, 0.9, 1.2));
+        play.swell(at(4), 12 * step, 1.2);
+      },
+      drop({ at, step, root, notes, name, n }) {
+        const figure = [notes[0], notes[2], notes[1], notes[2]];
+        if (n % 4 === 0) play.crash(at(0), 0.6);
+        [0, 8].forEach((i) => play.kick(at(i), 0.85));
+        [4, 12].forEach((i) => (play.kick(at(i), 0.5), play.clap(at(i), 0.5)));
+        for (let i = 0; i < 16; i++) play.shaker(at(i), i % 2 ? 1 : 1.7);
+        [4, 12].forEach((i) => play.hat(at(i), 0.45));
+        for (let i = 0; i < 16; i += 2) play.tuba(at(i), root, 0.95 * step, 0.6);
+        for (let i = 0; i < 16; i += 2) {
+          play.pluck(at(i), figure[(i / 2) % 4], 0.95, 6, 0.08);
+          play.pluck(at(i), figure[(i / 2) % 4] * 2, 0.7, 7, 0.07);
+        }
+        [0, 10].forEach((i) => notes.forEach((f) => play.keys(at(i), f, 1.1, 0.8)));
+        // the high note: E, D, C, C over the four chords
+        play.ping(at(0), (name === "C" || name === "G" ? notes[1] : notes[0]) * 4, step, 1.4);
+      },
+      end({ at, step, root, notes }) {
+        play.crash(at(0), 0.6);
+        play.kick(at(0), 0.8);
+        play.sub(at(0), root, 1.5, 0.9);
+        [...notes, notes[0] * 2].forEach((f) => play.keys(at(0), f, 1.1, 1.1));
+        play.ping(at(0), notes[0] * 4, step);
+      },
     },
   };
   for (const [name, t, ...args] of cueList) {
@@ -315,7 +529,7 @@ function track(cueList, seconds) {
   for (const t of kicks) {
     const a = Math.round(t * SR),
       m = Math.min(n - a, Math.round(0.4 * SR));
-    for (let i = 0; i < m; i++) duck[a + i] = Math.min(duck[a + i], 1 - 0.5 * Math.exp(-i / (0.1 * SR)));
+    for (let i = 0; i < m; i++) duck[a + i] = Math.min(duck[a + i], 1 - pump * Math.exp(-i / (0.1 * SR)));
   }
   // the last 30 ms fade, so that a film never ends on a click
   const tail = Math.round(0.03 * SR);

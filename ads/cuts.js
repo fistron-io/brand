@@ -17,6 +17,8 @@
   const SLOW = { film: 0.7, role: 0.5 };
   // when an answer's punchline appears, in the scene's own seconds
   const PUNCH = { film: 1.9, role: 2.05 };
+  // the band that plays the films' music: one of the styles of cuts-sound.js
+  const MUSIC = "drive";
   const TEASER = 705;
   const ROLE = { title: 75, monday: 195, answer: 435, end: 435 + ENDING.frames };
 
@@ -416,12 +418,13 @@
 
   // What is heard and when: [sound, seconds, ...its arguments]; cuts-sound.js makes the
   // sounds. A cue's time is its scene's time: move a scene and its cue moves here.
-  // kind is "film", "retry" or "role"; a role film also gives its role's id.
+  // kind is "film", "retry" or "role"; a role film also gives its role's id. style is the
+  // music's band, the series' own unless another is asked for.
   //
   // The music is 120 beats a minute, so a bar is two seconds, and its bars are placed so
   // that the full band comes in with Fištrónek's answer and the last chord falls before
   // the film ends. The teaser's twelve bars fill its loop exactly.
-  function cues(kind, id) {
+  function cues(kind, id, style = MUSIC) {
     const s = (f) => f / FPS,
       bar = 2,
       // the nearest sixteenth of the music, so that a pitched effect falls in with it
@@ -430,7 +433,7 @@
     if (kind === "film") {
       const answer = s(CUT.panic);
       return [
-        ["music", 0, 120, answer - 4 * bar, ["verse:Am", "verse:F", "verse:Am", "build:G", ...band, ...band, "end:C"]],
+        ["music", 0, 120, answer - 4 * bar, ["verse:Am", "verse:F", "verse:Am", "build:G", ...band, ...band, "end:C"], style],
         ["note", 0.25],
         ["sigh", s(CUT.title)],
         ["buzz", near(s(CUT.tired) + 0.12)],
@@ -443,7 +446,7 @@
     }
     if (kind === "retry")
       return [
-        ["music", 0, (12 * 4 * 60 * FPS) / TEASER, 0, ["verse:Am", "verse:F", "verse:Am", "verse:F", "verse:Am", "build:G", ...band, "end:C", "hold"]],
+        ["music", 0, (12 * 4 * 60 * FPS) / TEASER, 0, ["verse:Am", "verse:F", "verse:Am", "verse:F", "verse:Am", "build:G", ...band, "end:C", "hold"], style],
         // failed, re-run, failed, re-run, passed
         ["buzz", 0.05],
         ["click", 2.0],
@@ -482,7 +485,7 @@
       manager: [0.5, 0.7, 0.9, 1.1],
     };
     return [
-      ["music", 0, 120, a - 3 * bar, ["verse:Am", "verse:F", "build:G", ...band, "drop:C", "drop:G", "drop:F", "end:C"]],
+      ["music", 0, 120, a - 3 * bar, ["verse:Am", "verse:F", "build:G", ...band, "drop:C", "drop:G", "drop:F", "end:C"], style],
       ["note", 0.25],
       ...monday[id],
       ["whoosh", a],

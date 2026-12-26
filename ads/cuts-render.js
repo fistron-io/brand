@@ -5,6 +5,7 @@
 //   node ads/cuts-render.js ads/out/cuts --proof         stills of each scene instead of the films
 //   SIZE=1920 node ads/cuts-render.js ads/out/masters    Full HD
 //   node ads/cuts-render.js ads/out/cuts --silent        without the sound track
+//   MUSIC=cartoon node ads/cuts-render.js ads/out/try    the music in another style
 //
 // Needs what the series needs: npm install, a Chromium (CHROMIUM or Playwright's), the system's
 // Noto Color Emoji and ffmpeg with libx264.
@@ -88,7 +89,8 @@ const jobs = [
       const video = path.join(out, job.file + ".mp4"),
         track = path.join(out, job.file + ".wav");
       // the sound is as long as the picture, so the two end together
-      if (!silent) fs.writeFileSync(track, wav(await page.evaluate((sound) => cues(...sound), job.sound), job.frames / 30));
+      const sound = [job.sound[0], job.sound[1], process.env.MUSIC];
+      if (!silent) fs.writeFileSync(track, wav(await page.evaluate(([kind, id, style]) => cues(kind, id, style || undefined), sound), job.frames / 30));
       const audio = silent ? ["-an"] : ["-i", track, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "128k"];
       const encode = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-",
         ...audio, "-c:v", "libx264", "-preset", "medium", "-crf", width > 1280 ? "18" : "23", "-pix_fmt", "yuv420p", "-profile:v", "high",

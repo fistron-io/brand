@@ -142,11 +142,16 @@ what happens: a buzzer for a failure, a click, Fištrónek's arrival, a chime at
 the timing of the scenes. The ending's picture stays as it is. A film that plays by itself on
 a page plays muted; the sound is for a visitor who starts it.
 
+The same bars can be played by another band. The styles are in `cuts-sound.js`: `drive` is a
+dance band, `cartoon` a tuba and a xylophone that swing, `dynamic` a band in a hurry, `pro`
+the quiet band of a product film. `MUSIC` in `cuts.js` names the series' own.
+
 ```sh
 node ads/cuts-render.js ads/out/cuts            # every film, 1280x720, with its still
 ONLY=flaky,retry node ads/cuts-render.js ads/out/cuts
 node ads/cuts-render.js ads/out/cuts --proof    # stills of each scene instead
 node ads/cuts-render.js ads/out/cuts --silent   # without the sound track
+MUSIC=cartoon node ads/cuts-render.js ads/out/try   # the music in another style
 SIZE=1920 node ads/cuts-render.js ads/out/masters
 ```
 
