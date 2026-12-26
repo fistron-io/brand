@@ -303,6 +303,15 @@ def near(t, grid, origin=0.0):
     return origin + round((t - origin) / grid) * grid
 
 
+def spaced(times, gap=0.9):
+    """The times at least a gap apart: a scene that flashes red five times gets three drums, not five."""
+    kept = []
+    for t in sorted(times):
+        if not kept or t - kept[-1] >= gap:
+            kept.append(t)
+    return kept
+
+
 def film(video):
     """A solution film, 26.6 s: title 0-2, tired 2-3.8, problem 3.8-8.2, panic 8.2-9,
     answer 9-16, relief 16-18.5, ending 18.5-26.6. 120 beats a minute."""
@@ -312,10 +321,10 @@ def film(video):
     answer = colour_events(video, 276, 478)
     sting(s, 0.25)
     tired(s, 2.0)
-    reds = sorted({near(t, sixteenth) for t in problem["red"] if 4.0 <= near(t, sixteenth) < 8.0})
+    reds = spaced({near(t, sixteenth) for t in problem["red"] if 4.0 <= near(t, sixteenth) < 8.0})
     tension(s, 4.0, 8.0, [(4.0, "Am"), (5.0, "F"), (7.0, "E")], beat, reds)
     build(s, 7.0, 9.0, "E", beat, roll_from=8.25)
-    greens = sorted({near(t, sixteenth) for t in answer["green"]})
+    greens = spaced({near(t, sixteenth) for t in answer["green"]})
     groove(s, 9.0, ["C", "G", "Am", "F"], beat, punch=11.75, greens=[g for g in greens if g < 16.0])
     # the relieved face takes the second half of the last bar: clear what the groove put there
     for who in s.events:
@@ -332,10 +341,10 @@ def role(video):
     monday = colour_events(video, 78, 192)
     answer = colour_events(video, 200, 432)
     sting(s, 0.25)
-    reds = sorted({near(t, sixteenth) for t in monday["red"] if 2.5 <= near(t, sixteenth) < 5.5})
+    reds = spaced({near(t, sixteenth) for t in monday["red"] if 2.5 <= near(t, sixteenth) < 5.5})
     tension(s, 2.5, 5.5, [(2.5, "Am"), (4.5, "E")], beat, reds)
     build(s, 4.5, 6.5, "E", beat, roll_from=5.5)
-    greens = sorted({near(t, sixteenth) for t in answer["green"]})
+    greens = spaced({near(t, sixteenth) for t in answer["green"]})
     groove(s, 6.5, ["C", "G", "Am", "F"], beat, punch=10.625, greens=greens)
     calm(s, 14.5, beat, accent=18.5, last=20.5, end=22.6)
     return s, {"red": reds, "green": greens}
