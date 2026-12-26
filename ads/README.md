@@ -146,12 +146,19 @@ The same bars can be played by another band. The styles are in `cuts-sound.js`: 
 dance band, `cartoon` a tuba and a xylophone that swing, `dynamic` a band in a hurry, `pro`
 the quiet band of a product film. `MUSIC` in `cuts.js` names the series' own.
 
+`score/` is a trial of another music for the cut, in review: sampled instruments instead of
+sines, written to the picture. It is tense while the problem is on, turns when Fištrónek
+answers, marks the punchline and is calm under the ending; where red or green appears on
+the stage, found from the film's own frames, a kettledrum or a bell marks it. It needs a
+General MIDI SoundFont, which this repository does not hold: `SOUNDFONT` names the file.
+
 ```sh
 node ads/cuts-render.js ads/out/cuts            # every film, 1280x720, with its still
 ONLY=flaky,retry node ads/cuts-render.js ads/out/cuts
 node ads/cuts-render.js ads/out/cuts --proof    # stills of each scene instead
 node ads/cuts-render.js ads/out/cuts --silent   # without the sound track
 MUSIC=cartoon node ads/cuts-render.js ads/out/try   # the music in another style
+SOUNDFONT=GeneralUser-GS.sf2 python3 ads/score/batch.py ads/out/cuts ads/out/scored flaky,retry
 SIZE=1920 node ads/cuts-render.js ads/out/masters
 ```
 
